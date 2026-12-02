@@ -7,7 +7,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "start": "node src/index.ts",
-    "lab": "LAB_MODE=1 node src/index.ts",
+    "lab": "node src/index.ts --lab",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "update-ranges": "node scripts/update-ip-ranges.ts"
