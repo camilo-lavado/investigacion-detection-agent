@@ -100,6 +100,7 @@ Registrar IP y comportamiento de visitantes es tratar datos que **podrían** con
 
 - **No descargamos las listas reales de IP** (la red del entorno de desarrollo bloquea esos dominios). El script `update-ip-ranges` se probó contra un servidor local con el formato real de OpenAI; **ejecútalo en tu computador** para obtener las listas oficiales. Hasta entonces, el modo laboratorio usa rangos de documentación (RFC 5737).
 - No se verificó el formato de `/.well-known/sail` (ver §2).
+- **Capa TLS (JA3/JA4) no observada.** Herramientas de scraping como [Scrapling](https://github.com/d4vinci/Scrapling) incluyen un cliente HTTP que imita la huella TLS y las cabeceras de un navegador. Detectar la incoherencia entre «dice ser Chrome» y «su TLS no es el de Chrome» exige verla en el proxy o CDN, no en una aplicación Node. Es una capa que este prototipo no tiene (evaluación propia, no medición).
 - Los pesos y umbrales del puntaje son **juicio de diseño**, no datos medidos (ver ejercicio de calibración en la guía de estudio).
 - Las cifras de terceros (Ahrefs, Cloudflare, DataDome…) son de sus autores; se citan, no se reproducen como verdad propia.
 

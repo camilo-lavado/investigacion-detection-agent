@@ -54,6 +54,7 @@ npm run lab          # abre http://localhost:3000/lab
 | Canarios con HMAC, dos superficies, nonce por entrega | No se pueden fabricar; atribuyen **quién** leyó | 005 |
 | RAM, ventana corta, topes, IP enmascaradas | Privacidad y resistencia a agotar memoria | 006 |
 | Aviso informativo, no instrucciones al agente | La manipulación no es protección legítima | 007 |
+| Tope al descuento «a favor de una persona» (40 %) | Lo barato de forjar no debe cancelar evidencia de comportamiento; descubierto al medir un navegador sigiloso | 008 |
 
 ## 6. Cómo mitiga el problema (y cómo NO)
 

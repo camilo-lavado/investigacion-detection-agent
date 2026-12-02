@@ -43,7 +43,16 @@ Estos proyectos van más allá de *observar y avisar* (decisión de ADR-001): ha
 | Nepenthes ([zadzmo.org/code/nepenthes](https://zadzmo.org/code/nepenthes/); copia en [Codeberg](https://codeberg.org/pinjontall94/nepenthes)) | *Tarpit* que sirve páginas infinitas generadas de forma determinista, cada una con muchos enlaces que vuelven al propio laberinto. | El origen de la idea. **No está en GitHub.** Su autor advierte que es agresivo: se pone detrás de un proxy y se enlaza solo en rutas que `robots.txt` prohíbe. |
 | iocaine ([git.madhouse-project.org/iocaine/iocaine](https://git.madhouse-project.org/iocaine/iocaine)) | Generador de basura que el proxy inverso sirve solo a quien se identifica como crawler no deseado. | Combina bien con una detección como la de Vigía: primero se decide *quién es*, luego qué recibe. **No está en GitHub.** |
 
-## 5. Lecturas complementarias
+## 5. Del lado del scraper (para entender qué se evade)
+
+Estudiar a quien evade ayuda a ver qué señales son frágiles. No son herramientas de defensa: se listan para **contrastar con la matriz de evasión** del laboratorio. Sus afirmaciones sobre qué evaden son del propio proyecto y no están verificadas de forma independiente.
+
+| Repositorio | Qué hace | Qué se aprende / relación con Vigía |
+|---|---|---|
+| [d4vinci/Scrapling](https://github.com/d4vinci/Scrapling) | Framework de scraping en Python (BSD-3) con tres niveles de cliente: HTTP con huella TLS y cabeceras de navegador, navegador automatizado y navegador «sigiloso». Incluye servidor MCP para agentes de IA. | Inspiró los escenarios `http-client-impersonating-browser` y `stealth-browser-crawl`, que expusieron la debilidad corregida en [ADR-008](decisiones/ADR-008-tope-al-descuento-humano.md). Muestra por qué la capa TLS es un límite de este enfoque. |
+| [daijro/camoufox](https://github.com/daijro/camoufox) | Compilación parcheada de Firefox que oculta señales de automatización y varía la huella de renderizado entre sesiones. | Explica por qué una baliza JS (`client-js`) solo atrapa lo básico: el comportamiento en el tiempo es más difícil de disimular. |
+
+## 6. Lecturas complementarias
 
 - **Estudio académico:** *Somesite I Used To Crawl: Awareness, Agency and Efficacy in Protecting Content Creators From AI Crawlers* ([arXiv 2411.15091](https://arxiv.org/html/2411.15091v1)) mide qué crawlers respetan `robots.txt`.
 - **Borrador IETF:** [HTTP Message Signatures for automated traffic](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/) (Web Bot Auth). Sigue siendo un borrador.
@@ -51,10 +60,11 @@ Estos proyectos van más allá de *observar y avisar* (decisión de ADR-001): ha
 - **Documentación de Cloudflare:** [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth).
 - **Contexto de prensa técnica:** [TechCrunch (marzo de 2025)](https://techcrunch.com/2025/03/27/open-source-devs-are-fighting-ai-crawlers-with-cleverness-and-vengeance) y [The Register sobre Anubis (julio de 2025)](https://www.theregister.com/2025/07/09/anubis_fighting_the_llm_hordes/) describen por qué proyectos de código abierto empezaron a defenderse.
 
-## 6. Ejercicio sugerido
+## 7. Ejercicio sugerido
 
 Elige **dos** repos de categorías distintas (por ejemplo `arcjet/well-known-bots` y `okasi/bot-signal`) y responde por escrito:
 
 1. ¿Qué evidencia usa cada uno y cuál **no** usa?
 2. ¿Qué escenario de nuestra matriz de evasión atraparía uno y no el otro?
 3. ¿Qué decisión de Vigía (ver `docs/decisiones/`) tomarías distinto después de leerlos, y por qué?
+4. Ejecuta `stealth-browser-crawl` con y sin el tope de [ADR-008](decisiones/ADR-008-tope-al-descuento-humano.md): ¿qué cambia y qué costo tiene para las personas reales?

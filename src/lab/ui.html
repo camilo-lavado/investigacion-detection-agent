@@ -414,7 +414,10 @@ function recompute(signals, muted, th = TH) {
   const act = signals.filter((s) => !muted.has(s.id));
   let level = 'none';
   for (const s of act) if (s.fired && s.identity && RANK[s.identity.level] > RANK[level]) level = s.identity.level;
-  const score = Math.max(0, Math.min(100, act.reduce((n, s) => n + (s.fired ? s.weight : 0), 0)));
+  // Misma fórmula que combineScore() en src/engine/analyze.ts (ADR-008): el descuento «a favor de una persona» tiene tope.
+  let pos = 0, neg = 0;
+  for (const s of act) if (s.fired) { if (s.weight > 0) pos += s.weight; else neg += s.weight; }
+  const score = Math.max(0, Math.min(100, Math.round(pos + Math.max(neg, -pos * 0.4))));
   return { level, score, verdict: verdictFor(level, score, th) };
 }
 
@@ -831,12 +834,14 @@ const REPOS = [
   { c: 'behav', n: 'fingerprintjs/BotD', u: 'https://github.com/fingerprintjs/BotD', d: 'Detecta automatización en el navegador (Selenium, Puppeteer, Playwright, headless).' },
   { c: 'behav', n: 'antoinevastel/fpscanner', u: 'https://github.com/antoinevastel/fpscanner', d: 'Huella de navegador y detección de bots con validaciones cruzadas.' },
   { c: 'behav', n: 'okasi/bot-signal', u: 'https://github.com/okasi/bot-signal', d: 'Detección por capas (navegador, comportamiento, IP) en TypeScript.' },
+  { c: 'scraper', n: 'd4vinci/Scrapling', u: 'https://github.com/d4vinci/Scrapling', d: 'Framework de scraping con cliente HTTP que imita huella TLS y navegador sigiloso. Sirve para probar la matriz de evasión.' },
+  { c: 'scraper', n: 'daijro/camoufox', u: 'https://github.com/daijro/camoufox', d: 'Firefox parcheado que oculta señales de automatización y varía la huella entre sesiones.' },
   { c: 'active', n: 'TecharoHQ/anubis', u: 'https://github.com/TecharoHQ/anubis', d: 'Proof-of-work en un proxy inverso. Hay informes de bots que lo superan.' },
   { c: 'active', n: 'CTAG07/Sarracenia', u: 'https://github.com/CTAG07/Sarracenia', d: 'Tarpit anti-scrapers en Go, inspirado en Nepenthes.' },
   { c: 'active', n: 'Nepenthes (fuera de GitHub)', u: 'https://zadzmo.org/code/nepenthes/', d: 'Laberinto infinito de páginas para crawlers. Su autor lo describe como agresivo.' },
   { c: 'active', n: 'iocaine (fuera de GitHub)', u: 'https://git.madhouse-project.org/iocaine/iocaine', d: 'Generador de basura servido por el proxy solo a crawlers no deseados.' },
 ];
-const REPO_CATS = { all: 'Todos', ident: '🪪 Verificar identidad', crypto: '🔏 Firmas', behav: '🧪 Navegador y comportamiento', active: '🪤 Defensa activa' };
+const REPO_CATS = { all: 'Todos', ident: '🪪 Verificar identidad', crypto: '🔏 Firmas', behav: '🧪 Navegador y comportamiento', scraper: '🕶️ Del lado del scraper', active: '🪤 Defensa activa' };
 let repoCat = 'all';
 function drawRepos() {
   $('#repo-filters').innerHTML = Object.entries(REPO_CATS).map(([k, v]) => `<button class="sm ${repoCat === k ? 'primary' : ''}" data-rc="${k}">${v}</button>`).join('');

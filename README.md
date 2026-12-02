@@ -11,7 +11,7 @@ Requisitos: **Node ≥ 22.18** (ejecuta TypeScript directamente, sin compilar).
 ```bash
 npm install
 npm run lab      # → http://localhost:3000/lab
-npm test         # 62 pruebas (unitarias + 18 escenarios de extremo a extremo)
+npm test         # 67 pruebas (unitarias + 20 escenarios de extremo a extremo)
 ```
 
 El **laboratorio** (`/lab`) tiene cuatro pestañas: *Laboratorio* (ejecuta visitantes simulados y mira la evidencia), *Pruébalo tú* (arma tu propia petición), *Matriz de evasión* (qué señal atrapa a quién… y a quién nadie) y *Cómo funciona*.
@@ -55,7 +55,7 @@ petición ─► normalizar (IP confiable) ─► 8 señales de evidencia ─►
 - 📚 [`docs/INVESTIGACION.md`](docs/INVESTIGACION.md) — investigación con fuentes, datos y lo que **no** se pudo verificar.
 - 🎓 [`docs/GUIA-DE-ESTUDIO.md`](docs/GUIA-DE-ESTUDIO.md) — orden de lectura, glosario, 9 ejercicios y 10 preguntas de repaso.
 - 🔗 [`docs/MATERIAL-DE-ESTUDIO.md`](docs/MATERIAL-DE-ESTUDIO.md) — repositorios y lecturas de otros proyectos que atacan el mismo problema, para comparar enfoques.
-- 🧭 [`docs/decisiones/`](docs/decisiones/) — 7 decisiones de diseño (ADR): qué se eligió, por qué y qué se descartó.
+- 🧭 [`docs/decisiones/`](docs/decisiones/) — 8 decisiones de diseño (ADR): qué se eligió, por qué y qué se descartó.
 - Los comentarios del código explican **QUÉ / POR QUÉ / LÍMITE** de cada pieza.
 
 ## Usarlo "en serio" (modo normal)
@@ -95,7 +95,7 @@ src/
   alerts/    umbral + enfriamiento + destinos (consola, archivo, webhook)
   web/       servidor, sitio de ejemplo, rutas del laboratorio
   lab/       escenarios, simulador, panel (ui.html)
-test/        62 pruebas  ·  scripts/  actualizar rangos de IP  ·  docs/
+test/        67 pruebas  ·  scripts/  actualizar rangos de IP  ·  docs/
 ```
 
 Cero dependencias en tiempo de ejecución: solo Node. `typescript` y `@types/node` son para revisar tipos.

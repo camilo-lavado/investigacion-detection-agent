@@ -29,6 +29,27 @@ export const SIGNALS: Signal[] = [uaDeclared, ipVerification, webBotAuth, header
 /** Umbrales del puntaje (0-100). Ajustables; ver docs/GUIA-DE-ESTUDIO.md, ejercicio de calibración. */
 export const THRESHOLDS = { automated: 60, suspicious: 30 };
 
+/**
+ * Las señales «a favor de una persona» (peso negativo) son BARATAS de forjar: copiar `sec-fetch-user` o ocultar
+ * `navigator.webdriver` cuesta una línea. Si pudieran restar sin límite, un scraper sigiloso cancelaría evidencia
+ * fuerte de comportamiento (p. ej. 40 páginas en segundos). Por eso el descuento total no puede superar esta
+ * fracción de la evidencia en contra (ver docs/decisiones/ADR-008-tope-al-descuento-humano.md).
+ */
+export const HUMAN_DISCOUNT_CAP = 0.4;
+
+/** Puntaje 0-100 a partir de las señales activas. Función pura: se prueba sola (test/engine.test.ts). */
+export function combineScore(signals: Pick<SignalResult, 'fired' | 'weight'>[]): number {
+  let pos = 0;
+  let neg = 0;
+  for (const s of signals) {
+    if (!s.fired) continue;
+    if (s.weight > 0) pos += s.weight;
+    else neg += s.weight;
+  }
+  const discount = Math.max(neg, -pos * HUMAN_DISCOUNT_CAP);
+  return Math.max(0, Math.min(100, Math.round(pos + discount)));
+}
+
 const IDENTITY_RANK: Record<IdentityLevel, number> = { cryptographic: 5, network: 4, spoofed: 3, claimed: 2, none: 0 };
 
 function strongestIdentity(results: SignalResult[]): Identity {
@@ -75,7 +96,7 @@ export async function analyze(facts: RequestFacts, deps: Deps): Promise<Assessme
   const signals = await Promise.all(SIGNALS.map((s) => s(ctx)));
 
   const identity = strongestIdentity(signals);
-  const score = Math.max(0, Math.min(100, signals.reduce((sum, s) => sum + (s.fired ? s.weight : 0), 0)));
+  const score = combineScore(signals);
   const verdict = verdictFor(identity, score);
   const severity = severityFor(verdict, identity, signals);
 

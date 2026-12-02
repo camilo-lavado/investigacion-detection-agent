@@ -1,7 +1,7 @@
 /** Pruebas del motor y de las piezas con estado: señales, canarios, comportamiento y alertas. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, verdictFor } from '../src/engine/analyze.ts';
+import { analyze, combineScore, verdictFor } from '../src/engine/analyze.ts';
 import { Alerter, MemorySink } from '../src/alerts/alerter.ts';
 import { CanaryService } from '../src/store/canary.ts';
 import { BehaviorStore, kindOf } from '../src/store/behaviorStore.ts';
@@ -133,4 +133,19 @@ test('alertas: si un destino falla, los demás igual reciben el aviso', async ()
   const errors = console.error; console.error = () => {};
   try { await al.handle(assessment()); } finally { console.error = errors; }
   assert.equal(good.sent.length, 1);
+});
+
+// ---- Tope al descuento «a favor de una persona» (ADR-008) ---------------------------------------------
+test('el descuento humano no puede cancelar evidencia fuerte de comportamiento', () => {
+  // 55 puntos de comportamiento menos 30 de evidencia forjable: sin tope daría 25 (humano); con tope, 33 (sospechoso).
+  assert.equal(combineScore([{ fired: true, weight: 55 }, { fired: true, weight: -15 }, { fired: true, weight: -15 }]), 33);
+});
+
+test('sin evidencia en contra, el descuento no produce puntajes negativos', () => {
+  assert.equal(combineScore([{ fired: true, weight: -15 }, { fired: true, weight: -15 }]), 0);
+});
+
+test('con poca evidencia en contra, el descuento sigue ayudando a la persona (no es un castigo general)', () => {
+  assert.equal(combineScore([{ fired: true, weight: 25 }, { fired: true, weight: -15 }]), 15); // curioso que abre llms.txt
+  assert.equal(combineScore([{ fired: false, weight: 50 }, { fired: true, weight: 10 }]), 10); // señales apagadas no cuentan
 });

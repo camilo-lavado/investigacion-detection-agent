@@ -223,6 +223,23 @@ export const SCENARIOS: Scenario[] = [
     steps: [{ label: 'Envía la misma petición firmada 2 veces', path: '/llms.txt', sign: 'replay', repeat: 2 }],
   },
   {
+    id: 'http-client-impersonating-browser',
+    title: 'Cliente HTTP que copia las cabeceras de un navegador (estilo Scrapling «Fetcher»)',
+    story: 'Un cliente HTTP ligero, sin navegador, que reproduce cabeceras de Chrome (incluidas las de «navegación iniciada por una persona») y la huella TLS de un navegador. Pide 5 páginas HTML sin bajar recursos.',
+    teaches: 'Compara con «Scraper sigiloso»: aquí también se copia sec-fetch-user, y esa cabecera RESTA puntos. Una evidencia «a favor de una persona» que cuesta una línea de código forjar es una debilidad del diseño: por eso su descuento está acotado (ADR-008), pero aquí aún no alcanza para marcarlo.',
+    ip: ip('100.64.150.'), headers: { ...WITH_USER }, expect: 'likely-human', mustFire: ['behavior'],
+    limitation: 'Dos límites a la vez: (1) la huella TLS (JA3/JA4) no se ve desde esta capa de aplicación; hace falta observarla en el proxy; (2) las señales «a favor de una persona» son forjables y no deberían compensar señales de comportamiento. Mitigación parcial (ADR-008): el descuento humano está limitado al 40 % de la evidencia en contra; con 5 páginas sigue sin bastar, y detectar esto exigiría la capa TLS o un umbral por volumen.',
+    steps: [{ label: '5 páginas HTML sin recursos', path: '/docs/seccion-{i}', repeat: 5, gapMs: 120 }],
+  },
+  {
+    id: 'stealth-browser-crawl',
+    title: 'Navegador «sigiloso» que recorre muchas páginas (estilo Camoufox)',
+    story: 'Un navegador real con la automatización oculta (webdriver en false): carga CSS y JS, ejecuta la baliza y recorre 40 páginas seguidas con una cadencia casi constante.',
+    teaches: 'Ocultar las marcas de automatización vence a la baliza de JS y a las cabeceras, pero no al VOLUMEN: ninguna persona abre 40 páginas en segundos. El comportamiento a lo largo de una ventana de tiempo es difícil de disimular sin volverse lento (y por tanto menos útil para el scraper).',
+    ip: ip('100.64.160.'), headers: { ...WITH_USER }, expect: 'suspicious', mustFire: ['behavior'],
+    steps: [{ label: '40 páginas con recursos y baliza', path: '/docs/pagina-{i}', repeat: 40, assets: true, beacon: { webdriver: false, languages: 2, chromeObject: true }, gapMs: 40 }],
+  },
+  {
     id: 'real-browser-agent',
     title: '⚠ Agente con navegador real que se porta como persona',
     story: 'Un agente maneja un Chrome real: carga recursos, ejecuta JS (webdriver oculto), espera tiempos irregulares y no se identifica.',
