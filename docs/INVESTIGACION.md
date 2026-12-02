@@ -23,7 +23,7 @@
 | Estudio de Ahrefs sobre **137.210 dominios** (tráfico de **mayo de 2026**): 28 % publica `llms.txt` (~38.000 dominios) y **el 97 % de esos archivos recibió cero peticiones** en el mes. | [Ahrefs](https://ahrefs.com/blog/llmstxt-study/) |
 | Quién sí lo pide (parte de las peticiones totales): humanos 4 %; bots de IA 19,5 % en conjunto, de los cuales **agentes y herramientas de programación 10,5 %** (p. ej. Claude Code), **rastreadores de entrenamiento 5,3 %** (GPTBot ≈ 4,5 %, ClaudeBot ≈ 0,8 %), asistentes 2,5 %, bots de recuperación 1,1 %. Las herramientas de auditoría SEO y bots sin identificar piden más que cualquier bot de IA individual. | [Ahrefs](https://ahrefs.com/blog/llmstxt-study/) |
 | Otras mediciones citadas por Optimizely: en una prueba de 90 días sobre un sitio con el archivo bien hecho, **84 de más de 62.100 visitas de bots de IA** tocaron `llms.txt` (≈ 0,1 %). | [Optimizely](https://www.optimizely.com/field-notes/articles/does-llms-txt-work/) |
-| Ningún proveedor grande se ha comprometido a leerlo; OpenAI respeta `robots.txt` pero no declara usar `llms.txt`; Anthropic publica su propio `llms.txt` pero no dice que sus rastreadores lo usen. | [Ahrefs (qué es llms.txt)](https://ahrefs.com/pt/blog/what-is-llms-txt/) |
+| Ningún proveedor grande se ha comprometido a leerlo; OpenAI respeta `robots.txt` pero no declara usar `llms.txt`; Anthropic publica su propio `llms.txt` pero no dice que sus rastreadores lo usen. | [Ahrefs (qué es llms.txt)](https://ahrefs.com/blog/what-is-llms-txt/) |
 
 **Implicación para el diseño:** si el objetivo es "saber cuándo me scrapean", vigilar solo `llms.txt` deja casi todo afuera. Por eso Vigía mira **todas** las peticiones y usa `llms.txt` como una señal más (y como superficie para un canario).
 
@@ -93,7 +93,7 @@ Cloudflare lanzó **AI Labyrinth** (marzo 2025): enlaces invisibles con `nofollo
 Registrar IP y comportamiento de visitantes es tratar datos que **podrían** considerarse personales si permiten identificar a alguien. Por eso Vigía enmascara IP por defecto, guarda comportamiento solo en RAM y por 2 minutos, y no construye perfiles.
 
 - La **Ley 21.719** (publicada el 13-dic-2024) modifica la Ley 19.628 y crea la Agencia de Protección de Datos Personales; su entrada en vigencia estaba fijada para el **1-dic-2026**.
-- ⚠ **Estado a verificar:** el 28-oct-2026 el Senado aprobó un proyecto que la **posterga al 15-oct-2027** y pasó a la Cámara ([Garrigues](https://www.garrigues.com/es_ES/noticia/chile-redefine-marco-privacidad-ciberseguridad-nuevas-reglas-cumplimiento-cambios.md), [Cámara](https://camara.cl/transparencia/leydatospersonales.aspx)). No pudimos confirmar si se aprobó definitivamente.
+- ⚠ **Estado a verificar:** el 28-oct-2026 el Senado aprobó un proyecto que la **posterga al 15-oct-2027** y pasó a la Cámara ([Garrigues](https://www.garrigues.com/es_ES/noticia/chile-redefine-marco-privacidad-ciberseguridad-nuevas-reglas-cumplimiento-cambios), [Cámara](https://camara.cl/transparencia/leydatospersonales.aspx)). No pudimos confirmar si se aprobó definitivamente.
 - Esto es contexto técnico, **no asesoría legal**: si el sitio es de un cliente real, conviene consultar a un abogado.
 
 ## 9. Qué NO pudimos hacer / límites de este trabajo
