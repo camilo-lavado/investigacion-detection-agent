@@ -23,8 +23,8 @@
   --shadow:0 2px 12px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font:17px/1.55 var(--font);color:var(--ink);min-height:100dvh;
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font:19.5px/1.55 var(--font);color:var(--ink);min-height:100dvh;
   background:linear-gradient(rgba(14,42,92,.09) 1px,transparent 1px) 0 0/100% 1.6em,var(--bg)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button{font:inherit;font-weight:500;letter-spacing:.01em;color:var(--ink);cursor:pointer;border:1px solid var(--pen);background:var(--panel);border-radius:8px;padding:6px 12px;transition:transform .2s,box-shadow .2s}
@@ -33,15 +33,15 @@ button:active{transform:translateY(1px);box-shadow:none}
 button:disabled{opacity:.5;cursor:wait;transform:none;box-shadow:none}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 button.ghost{background:transparent;border:1.5px solid var(--line)}
-button.sm{padding:2px 9px;font-size:15px;border-radius:7px}
+button.sm{padding:2px 10px;font-size:17px;border-radius:7px}
 input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--pen);border-radius:8px;padding:6px 9px;width:100%}
 input[type=range]{padding:0;accent-color:var(--accent)}
 input[type=checkbox]{width:auto;accent-color:var(--accent)}
-label{display:block;margin:12px 0 3px;font-weight:500;font-size:15px;color:var(--pen);letter-spacing:.02em}
-label.toggle{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:15px}
+label{display:block;margin:12px 0 3px;font-weight:500;font-size:17px;color:var(--pen);letter-spacing:.02em}
+label.toggle{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:17px}
 code{font-family:var(--mono);background:var(--hl);padding:0 5px;border-radius:4px;font-size:13px;color:var(--ink)}
-.mono{font-family:var(--mono);font-size:13px;word-break:break-all}
-.small{font-size:15px;color:var(--mute)}
+.mono{font-family:var(--mono);font-size:14px;word-break:break-all}
+.small{font-size:17px;color:var(--mute)}
 h2{margin:0 0 8px;font-size:1.5rem;line-height:1.2}
 h2.mk,.sec>summary h2{display:inline;background:linear-gradient(transparent 62%,var(--hl) 62%)}
 h3{margin:0 0 6px;font-size:1.15rem}
@@ -62,10 +62,10 @@ header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 22px
 .logo small{font-size:1rem;color:var(--mute);font-weight:400}
 header p{margin:0;color:var(--ink);flex:1;min-width:240px;max-width:72ch}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px dashed var(--pen);border-radius:999px;padding:0 11px;font-size:15px;color:var(--mute)}
+.chip{border:1px dashed var(--pen);border-radius:999px;padding:0 11px;font-size:16px;color:var(--mute)}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 nav{display:flex;gap:6px;padding:14px 22px 0;flex-wrap:wrap;max-width:1280px;margin:auto}
-nav button{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;padding:6px 16px;color:var(--mute);font-size:18px;box-shadow:none}
+nav button{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;padding:6px 16px;color:var(--mute);font-size:20px;box-shadow:none}
 nav button.on{background:var(--panel);border-color:var(--pen);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--accent)}
 main{padding:0 22px 48px;max-width:1280px;margin:auto}
 .tab{display:none}.tab.on{display:block;animation:fadeIn .42s ease-out}
@@ -102,6 +102,8 @@ main{padding:0 22px 48px;max-width:1280px;margin:auto}
 .gstep.next .dot{border-color:var(--accent);color:var(--accent)}
 .gstep.next{background:linear-gradient(90deg,rgba(255,255,165,.55),transparent)}
 .gstep b{display:block;line-height:1.2}
+.gstep:not(.next) .small{display:none}
+.gstep:not(.next){padding:3px 0}
 .gbar{height:6px;border-radius:3px;background:var(--bg2);margin:8px 0 2px;overflow:hidden}
 .gbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 
@@ -119,9 +121,11 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 .scn.running{outline:2px solid var(--accent)}
 .scn.running::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,165,.8),transparent);animation:sweep 1s infinite;pointer-events:none}
 .scn h3{display:flex;justify-content:space-between;gap:8px;line-height:1.2}
-.scn p{margin:0 0 8px;color:var(--mute);font-size:16px}
+.scn p{margin:0 0 8px;color:var(--mute);font-size:17.5px}
 .scn .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.steps{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.steps{display:none;flex-wrap:wrap;gap:4px;margin-top:8px}
+.scn.open-steps .steps{display:flex}
+.steps-x{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .step{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:0 6px;animation:pop .3s both;background:var(--panel2)}
 .step.bad{border-color:var(--high);color:var(--high)}
 .result{font-size:15px;font-weight:700;white-space:nowrap}.result.ok{color:var(--ok)}.result.no{color:var(--high)}
@@ -134,19 +138,23 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 
 /* —— escenario: petición → capas → conclusión —— */
-.stage{display:grid;grid-template-columns:200px 1fr 290px;gap:16px;align-items:stretch}
-@media(max-width:1180px){.stage{grid-template-columns:1fr}}
+.stage{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.stage .st-req{grid-column:1/-1;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:8px 12px}
+.stage .st-req h5{margin:0}
+.stage .st-req .mono{font-size:13px;color:var(--mute)}
+@media(max-width:1100px){.stage{grid-template-columns:1fr}}
 .st-req,.st-out,.grp{padding:12px;background:var(--panel2)}
 .st-req h5,.st-out h5,.grp-t{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--pen);letter-spacing:.02em}
 .st-req .packet{position:absolute;right:-9px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);opacity:0}
 .stage.running .packet{animation:packet 1.2s infinite}
 .st-req .big{font-size:1.15rem;font-weight:700;margin-bottom:4px;line-height:1.2}
 .groups{display:grid;gap:14px;position:relative;align-content:start}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grp-t{font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
 .tile{text-align:left;padding:7px 9px;min-height:62px;display:block;width:100%;transition:transform .2s,opacity .25s;background:var(--panel);box-shadow:none}
 .tile .ic{font-size:1.2rem;color:var(--ink)}
 .tile .nm{font-weight:700;padding-right:34px;line-height:1.1}
-.tile .tx{display:none;font-size:14px;color:var(--mute);line-height:1.25;margin-top:3px}
+.tile .tx{display:none;font-size:16px;color:var(--mute);line-height:1.25;margin-top:3px}
 .tile.sel .tx{display:block}
 .tile .w{position:absolute;top:5px;right:9px;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
 .tile.scan{outline:2px solid var(--accent);animation:pulse .5s}
@@ -177,7 +185,7 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 .alertbox.sent{border-style:solid;border-color:var(--accent);background:var(--hl)}
 .alertbox.sent .env{animation:fly 1s infinite alternate;color:var(--accent)}
 .detailpane{margin-top:16px;padding:12px 14px;min-height:90px;background:var(--panel2)}
-.learn,.note{padding:7px 11px;margin:8px 0;font-size:16px}
+.learn,.note{padding:7px 11px;margin:8px 0;font-size:18px}
 .learn{background:rgba(42,63,176,.07)}
 .note{background:var(--hl)}
 .kv{margin:5px 0}.kv .k{font-weight:700;color:var(--accent);margin-right:4px}
@@ -185,9 +193,9 @@ details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
 
 /* —— tablas / bandeja —— */
 .card{padding:12px 14px}
-table{border-collapse:collapse;width:100%;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:17px}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:14px;color:var(--pen);font-weight:700;position:sticky;top:0;background:var(--panel)}
+th{font-size:16px;color:var(--pen);font-weight:700;position:sticky;top:0;background:var(--panel)}
 tr.ev{cursor:pointer}tr.ev:hover{background:var(--panel2)}tr.ev.sel{background:var(--hl)}
 tr.new{animation:flash 1.2s}
 .alert{white-space:pre-wrap;border:1px solid var(--line);border-left:5px solid var(--mid);border-radius:6px;padding:7px 10px;margin:8px 0;background:var(--panel);font-size:15px;animation:slide .35s;box-shadow:var(--shadow)}
@@ -248,11 +256,13 @@ tr.new{animation:flash 1.2s}
 
 /* —— glosario al pasar el cursor —— */
 abbr.g{text-decoration:none;border-bottom:2px dotted var(--accent);cursor:help;position:relative}
-abbr.g::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:300px;padding:6px 10px;background:var(--hl);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:15px;line-height:1.3;font-weight:400;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .2s,transform .2s;z-index:300;white-space:normal;text-align:left}
-abbr.g:hover::after,abbr.g:focus::after{opacity:1;transform:none}
+abbr.g::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:300px;padding:6px 10px;background:var(--hl);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:15px;line-height:1.3;font-weight:400;display:none;pointer-events:none;z-index:300;white-space:normal;text-align:left}
+abbr.g:hover::after,abbr.g:focus::after{display:block;animation:tipin .2s both}
+abbr.g.r::after{left:auto;right:0}
 
 #repos{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 /* —— animaciones (transform/opacidad) —— */
+@keyframes tipin{from{opacity:0;transform:translateY(-4px)}}
 @keyframes pulse{50%{transform:scale(1.04)}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
@@ -272,7 +282,6 @@ abbr.g:hover::after,abbr.g:focus::after{opacity:1;transform:none}
 <header>
   <div class="logo"><i data-ic="eye"></i> Vigía <small>laboratorio</small></div>
   <p>¿Cómo sabe un sitio que lo visita un robot de IA? Elige un visitante, <b>adivina</b> qué dirá Vigía y compara.</p>
-  <div class="chips"><span class="chip">eventos <b id="c-ev">0</b></span><span class="chip">alertas enviadas <b id="c-sent">0</b></span><span class="chip">suprimidas <b id="c-sup">0</b></span></div>
   <button class="sm" id="reset">Reiniciar memoria</button>
 </header>
 <nav id="tabs">
@@ -285,11 +294,6 @@ abbr.g:hover::after,abbr.g:focus::after{opacity:1;transform:none}
 
 <!-- ================= LABORATORIO ================= -->
 <section class="tab on" id="tab-lab"><div class="pane">
-  <div class="ideas" aria-label="Las tres ideas del laboratorio">
-    <div class="idea"><span class="n">1</span><b>Un sitio puede ver quién llega</b><span class="small">Mira el nombre que declara, la IP y si trae una firma.</span></div>
-    <div class="idea"><span class="n">2</span><b>Y cómo se porta</b><span class="small">Ritmo, cabeceras y trampas.</span></div>
-    <div class="idea"><span class="n">3</span><b>Ninguna señal es infalible</b><span class="small">Hay robots que se disfrazan muy bien.</span></div>
-  </div>
   <div class="layout">
   <div>
     <div class="guide" id="guide"></div>
@@ -298,9 +302,9 @@ abbr.g:hover::after,abbr.g:focus::after{opacity:1;transform:none}
       <span class="small" id="pred-score"></span>
     </div>
     <h2 class="mk" style="margin-top:12px">1 · Elige un visitante</h2>
-    <div class="row2" style="margin:8px 0"><button class="sm" id="run-all"><i data-ic="play"></i> Ejecutar todos (rápido)</button><span class="small" id="run-summary"></span></div>
-    <div class="progress" id="progress"><i></i></div>
     <div id="scenarios"></div>
+    <div class="row2" style="margin:10px 0"><button class="sm ghost" id="run-all"><i data-ic="play"></i> Ejecutar todos (rápido)</button><span class="small" id="run-summary"></span></div>
+    <div class="progress" id="progress"><i></i></div>
   </div>
   <div>
     <div class="row2" style="justify-content:space-between"><h2 class="mk">2 · Mira cómo razona Vigía</h2>
@@ -315,7 +319,7 @@ abbr.g:hover::after,abbr.g:focus::after{opacity:1;transform:none}
     <h2 class="mk" style="margin-top:22px"><i data-ic="mail"></i> 3 · Lo que recibiría el dueño del sitio</h2>
     <div class="small" style="margin-top:4px">No todo genera mensaje: hay <abbr class="g" data-tip="Nivel mínimo de gravedad para avisar.">umbral</abbr> y <abbr class="g" data-tip="Tiempo de espera para no repetir el mismo aviso.">enfriamiento</abbr>.</div>
     <div id="alerts"></div>
-    <details class="more"><summary>Bitácora técnica de eventos</summary>
+    <details class="more"><summary>Bitácora técnica <span class="small">· eventos <b id="c-ev">0</b> · alertas enviadas <b id="c-sent">0</b> · suprimidas <b id="c-sup">0</b></span></summary>
       <div class="card" style="padding:0;overflow:auto;max-height:280px;margin-top:8px">
         <table><thead><tr><th>Hora</th><th>Escenario / petición</th><th>IP</th><th>Veredicto</th><th>Pts</th><th>Sev.</th><th>Alerta</th></tr></thead><tbody id="feed"></tbody></table>
         <div id="feed-empty" class="small" style="padding:12px">Aún no hay eventos. Ejecuta un visitante de la izquierda.</div>
@@ -526,6 +530,8 @@ const GLOSS = {
   'umbral': 'Nivel mínimo de gravedad para avisar.',
   'enfriamiento': 'Tiempo de espera para no repetir el mismo aviso.',
 };
+document.addEventListener('mouseover', (e) => { const a = e.target.closest?.('abbr.g'); if (a) a.classList.toggle('r', a.getBoundingClientRect().left > innerWidth - 330); });
+document.addEventListener('focusin', (e) => { const a = e.target.closest?.('abbr.g'); if (a) a.classList.toggle('r', a.getBoundingClientRect().left > innerWidth - 330); });
 function applyGlossary(root) {
   const terms = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
   const re = new RegExp('(?<![\\wÁ-ú-])(' + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\wÁ-ú-])', 'i');
@@ -610,8 +616,8 @@ class Stage {
     <div class="stage">
       <div class="st-req"><h5>Petición</h5><div class="big" data-f="path">—</div><div class="mono" data-f="req">Esperando…</div><div class="packet"></div></div>
       <div class="groups">
-        <div class="grp"><div class="grp-t">Capa A · Identidad — ¿quién dice ser y cuánto se comprueba?</div><div class="tiles" data-g="id"></div></div>
-        <div class="grp"><div class="grp-t">Capa B · Comportamiento — ¿se porta como una persona?</div><div class="tiles" data-g="beh"></div></div>
+        <div class="grp"><div class="grp-t">¿Quién dice ser?</div><div class="tiles" data-g="id"></div></div>
+        <div class="grp"><div class="grp-t">¿Cómo se porta?</div><div class="tiles" data-g="beh"></div></div>
       </div>
       <div class="st-out">
         <h5>Conclusión</h5>
@@ -694,7 +700,7 @@ class Stage {
     this._next?.(); const my = ++this.token; this.ev = ev; this.muted = new Set(); this.sel = null;
     const a = ev.assessment, stage = this.q('.stage');
     this.q('[data-f=path]').textContent = `${a.request.method} ${a.request.path.length > 22 ? a.request.path.slice(0, 22) + '…' : a.request.path}`;
-    this.q('[data-f=req]').innerHTML = `IP ${esc(a.request.ip)}<br>UA: ${esc((a.request.userAgent || '(vacío)').slice(0, 90))}`;
+    this.q('[data-f=req]').innerHTML = `IP ${esc(a.request.ip)} · UA: ${esc((a.request.userAgent || '(vacío)').slice(0, 48))}`;
     this.q('[data-f=verdict]').innerHTML = ''; this.q('[data-f=whatif]').textContent = ''; this.q('[data-f=plain]').textContent = 'Evaluando capa por capa…';
     this.q('[data-f=alert]').className = 'alertbox'; this.q('[data-f=alert]').innerHTML = `<span class="env">${ic('clock')}</span><span>evaluando…</span>`;
     this.q('[data-f=actions]').textContent = '';
