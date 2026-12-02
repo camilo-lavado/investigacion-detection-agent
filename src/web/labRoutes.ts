@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { App } from '../app.ts';
 import { createApp } from '../app.ts';
-import { SIGNALS } from '../engine/analyze.ts';
+import { SIGNALS, THRESHOLDS } from '../engine/analyze.ts';
 import { SCENARIOS } from '../lab/scenarios.ts';
 import { runProbe, runScenario } from '../lab/simulator.ts';
 import { readBody } from './server.ts';
@@ -46,6 +46,7 @@ export async function handleLab(app: App, req: IncomingMessage, res: ServerRespo
     return json(res, 200, {
       scenarios: SCENARIOS.map(({ id, title, story, teaches, expect, limitation }) => ({ id, title, story, teaches, expect, limitation })),
       signals: SIGNALS.length,
+      thresholds: THRESHOLDS,
       ranges: app.deps.ipRanges.list(),
       agents: app.deps.keys.agents(),
       config: { alertMinSeverity: app.deps.config.alertMinSeverity, alertCooldownMs: app.deps.config.alertCooldownMs, blockSpoofed: app.deps.config.blockSpoofed },
@@ -90,7 +91,7 @@ export async function handleLab(app: App, req: IncomingMessage, res: ServerRespo
         const a = run.final?.assessment;
         rows.push({
           id: s.id, title: s.title, expect: s.expect, limitation: s.limitation,
-          verdict: a?.verdict, severity: a?.severity, score: a?.score,
+          verdict: a?.verdict, severity: a?.severity, score: a?.score, identity: a?.identity.level,
           signals: Object.fromEntries((a?.signals ?? []).map((x) => [x.id, { fired: x.fired, weight: x.weight }])),
         });
       }

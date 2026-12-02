@@ -53,7 +53,8 @@ petición ─► normalizar (IP confiable) ─► 8 señales de evidencia ─►
 ## Documentación
 
 - 📚 [`docs/INVESTIGACION.md`](docs/INVESTIGACION.md) — investigación con fuentes, datos y lo que **no** se pudo verificar.
-- 🎓 [`docs/GUIA-DE-ESTUDIO.md`](docs/GUIA-DE-ESTUDIO.md) — orden de lectura, glosario, 9 ejercicios y 10 preguntas para defender el trabajo.
+- 🎓 [`docs/GUIA-DE-ESTUDIO.md`](docs/GUIA-DE-ESTUDIO.md) — orden de lectura, glosario, 9 ejercicios y 10 preguntas de repaso.
+- 🔗 [`docs/MATERIAL-DE-ESTUDIO.md`](docs/MATERIAL-DE-ESTUDIO.md) — repositorios y lecturas de otros proyectos que atacan el mismo problema, para comparar enfoques.
 - 🧭 [`docs/decisiones/`](docs/decisiones/) — 7 decisiones de diseño (ADR): qué se eligió, por qué y qué se descartó.
 - Los comentarios del código explican **QUÉ / POR QUÉ / LÍMITE** de cada pieza.
 
@@ -63,6 +64,8 @@ petición ─► normalizar (IP confiable) ─► 8 señales de evidencia ─►
 npm run update-ranges                 # descarga las listas oficiales de IP (hazlo en tu computador)
 IP_RANGES_FILE=data/ip-ranges.json ALERT_WEBHOOK_URL=https://hooks.slack.com/... npm start
 ```
+
+> En Windows (PowerShell) las variables se definen antes: `$env:IP_RANGES_FILE="data/ip-ranges.json"; npm start`.
 
 Variables en [`.env.example`](.env.example). Puntos de seguridad que importan:
 - `TRUST_PROXY_HOPS` debe coincidir con **tus** proxies (Caddy/Cloudflare). Si no, la IP puede ser falsa y toda la verificación se cae.

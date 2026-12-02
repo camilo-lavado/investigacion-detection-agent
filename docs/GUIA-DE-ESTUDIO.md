@@ -96,7 +96,9 @@ npm run lab          # abre http://localhost:3000/lab
 8. **Extensión de seguridad.** Implementa un resolvedor dinámico de claves para Web Bot Auth **sin** abrir un SSRF (lista de orígenes permitidos, límite de tamaño, timeout, caché).
 9. **Medición real.** Despliega el sitio en un VPS detrás de Caddy (`TRUST_PROXY_HOPS=1`), deja `llms.txt` publicado una semana y reporta: ¿quién lo pidió? ¿cuántos eran humanos?
 
-## 9. Preguntas para defender el trabajo
+## 9. Preguntas de repaso
+
+Para comprobar que se entendió el trabajo. Entre paréntesis va la pista del razonamiento, no un guion.
 
 1. ¿Por qué no basta con mirar quién pide `llms.txt`? *(casi nadie lo pide; Ahrefs 2026: 97 % de los archivos sin visitas)*
 2. ¿Por qué el User-Agent no prueba identidad y qué sí lo hace? *(IP publicada, DNS inverso confirmado o firma criptográfica)*
@@ -109,6 +111,10 @@ npm run lab          # abre http://localhost:3000/lab
 9. ¿Qué pasaría si un CDN cachea `llms.txt`? *(todos comparten nonce: se pierde la atribución)*
 10. ¿Cuál es el mayor riesgo de configuración? *(`X-Forwarded-For` mal confiado: la IP falsa rompe toda la verificación)*
 
-## 10. Honestidad sobre el alcance
+## 10. Para seguir estudiando
+
+Compara este prototipo con otros proyectos abiertos en [`MATERIAL-DE-ESTUDIO.md`](MATERIAL-DE-ESTUDIO.md): hay un ejercicio de comparación al final.
+
+## 11. Honestidad sobre el alcance
 
 Esto es un **prototipo de aprendizaje**: los pesos son juicio de diseño, los rangos de IP del laboratorio son de demostración, el soporte de Web Bot Auth es mínimo a propósito y el formato `/.well-known/sail` no pudo verificarse. Está pensado para entender el problema y sus límites, no para protegerte contra un adversario decidido.

@@ -3,7 +3,7 @@
 **Estado:** aceptada · **Capa:** contenido (`src/web/site.ts`)
 
 ## Contexto
-El profesor propuso poner un aviso de que "se alertará al dueño". Los agentes leen `llms.txt`, así que técnicamente se podría escribir ahí cualquier texto, incluso instrucciones dirigidas al modelo (*prompt injection*).
+La idea de partida del trabajo era poner un aviso de que "se alertará al dueño". Los agentes leen `llms.txt`, así que técnicamente se podría escribir ahí cualquier texto, incluso instrucciones dirigidas al modelo (*prompt injection*).
 
 ## Decisión
 - El aviso es **texto informativo y neutral**: el sitio registra accesos automatizados y avisa a su responsable; se pide al agente identificarse y respetar `robots.txt`.

@@ -3,7 +3,11 @@
 > Fecha de la investigación: **2 de diciembre de 2026**. Los datos de este tema cambian rápido (nuevos bots, borradores de estándares,
 > listas de IP). Cada afirmación lleva su fuente; lo que **no se pudo verificar** está marcado con ⚠.
 
-## 0. Respuesta corta (para la pregunta del profesor)
+## 0. Pregunta y conclusiones
+
+**Pregunta de investigación:** ¿existe alguna forma de saber cuándo un agente de IA pide `llms.txt` —o, más en general, visita una página— para poder avisar al dueño del sitio?
+
+**Conclusiones:**
 
 1. **Detectar quién pide `llms.txt` es trivial** (es un archivo estático: queda en el log del servidor), pero **casi nadie lo pide**. Detectarlo no basta como estrategia.
 2. **Detectar "agentes" en general es posible solo en parte.** Se divide en tres casos con soluciones distintas:

@@ -1,310 +1,863 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vigía · Laboratorio</title>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mute:#5d6877;--line:#dde2ea;--accent:#0b5fff;
-        --ok:#157347;--warn:#b26a00;--high:#b3261e;--info:#0b6aa8;--human:#4a5568}
-  *{box-sizing:border-box}
-  body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:#10192b;color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-  header h1{font-size:18px;margin:0}
-  header p{margin:0;color:#b8c2d6;font-size:13px;flex:1;min-width:240px}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px}
-  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-  button:disabled{opacity:.5;cursor:wait}
-  nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
-  nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px}
-  nav button.on{border-bottom-color:var(--accent);font-weight:600}
-  main{padding:16px 20px;max-width:1500px;margin:auto}
-  .tab{display:none}.tab.on{display:block}
-  .grid{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px}
-  @media(max-width:900px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-  .scn{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:#fff}
-  .scn h3{margin:0 0 4px;font-size:14px}
-  .scn p{margin:0 0 8px;color:var(--mute);font-size:13px}
-  .scn .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-  .small{font-size:12px;color:var(--mute)}
-  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
-  .v-verified-agent{background:var(--ok)}.v-spoofed-agent{background:var(--high)}.v-unverified-agent{background:var(--warn)}
-  .v-likely-automated{background:#8a3ffc}.v-suspicious{background:var(--info)}.v-likely-human{background:var(--human)}
-  .s-high{color:var(--high);font-weight:700}.s-warn{color:var(--warn);font-weight:700}.s-info{color:var(--info)}.s-none{color:var(--mute)}
-  table{border-collapse:collapse;width:100%}
-  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-  th{font-size:12px;color:var(--mute);font-weight:600}
-  tr.ev{cursor:pointer}tr.ev:hover{background:#f0f4ff}tr.ev.sel{background:#e3ebff}
-  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
-  .bar{height:8px;background:#e8ecf3;border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#4aa3ff,#8a3ffc,#b3261e)}
-  .sig{border-left:4px solid var(--line);padding:6px 10px;margin:8px 0;background:#fafbfc;border-radius:0 6px 6px 0}
-  .sig.fired{border-left-color:var(--accent);background:#f3f7ff}
-  .sig.neg{border-left-color:var(--ok);background:#f2faf5}
-  .sig h4{margin:0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
-  .sig .k{font-weight:600;color:var(--mute)}
-  .note{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:8px 10px;margin:8px 0}
-  .learn{background:#eef6ff;border:1px solid #b9d6ff;border-radius:8px;padding:8px 10px;margin:8px 0}
-  .alert{white-space:pre-wrap;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;padding:6px 8px;margin:6px 0;background:#fff;font-size:12px}
-  .alert.high{border-left-color:var(--high)}.alert.info{border-left-color:var(--info)}
-  label{display:block;margin:8px 0 2px;font-weight:600;font-size:13px}
-  input,select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;width:100%}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  td.c{text-align:center}.yes{color:var(--accent);font-weight:700}.no{color:#c3cad6}
-  .miss{background:#fff1f0}
-  h2{margin:4px 0 8px;font-size:16px}
-  code{background:#eef1f6;padding:1px 5px;border-radius:4px}
-  .pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-  .pipe span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
-  .pipe b{color:var(--mute)}
+/* ======================= TEMA ======================= */
+:root{
+  --bg:#0a0f1d;--bg2:#0e1527;--panel:#131c33;--panel2:#1a2542;--line:#27345a;--ink:#e8edf9;--mute:#8e9cbc;
+  --accent:#5b8cff;--ok:#2fc27b;--warn:#f2a93b;--high:#ff5d5d;--info:#4cc3ff;--purple:#a876ff;--human:#8e9cbc;
+  --glow:0 0 0 1px rgba(91,140,255,.35),0 0 24px rgba(91,140,255,.25);
+  --radius:14px;
+}
+[data-theme=light]{
+  --bg:#f3f5fa;--bg2:#e9edf6;--panel:#ffffff;--panel2:#f1f4fb;--line:#d6dcea;--ink:#18213a;--mute:#5a6684;
+  --accent:#2f66ff;--ok:#16905a;--warn:#b86d00;--high:#c8312f;--info:#0a76b8;--purple:#7a3ff0;--human:#5a6684;
+  --glow:0 0 0 1px rgba(47,102,255,.35),0 6px 22px rgba(47,102,255,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 20% -10%,rgba(91,140,255,.12),transparent),var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 12px;transition:.15s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+button.primary{background:linear-gradient(135deg,var(--accent),#7b5bff);border-color:transparent;color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button.sm{padding:3px 9px;font-size:12px;border-radius:8px}
+input,select{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
+input[type=range]{padding:0;accent-color:var(--accent)}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+code{background:var(--bg2);padding:1px 6px;border-radius:6px;font-size:12px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.small{font-size:12px;color:var(--mute)}
+h2{margin:0 0 10px;font-size:17px}
+h3{margin:0 0 6px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+
+/* ======================= CABECERA ======================= */
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(10,15,29,.55);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+[data-theme=light] header{background:rgba(243,245,250,.8)}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--purple));font-style:normal;animation:pulse 3s infinite}
+header p{margin:0;color:var(--mute);flex:1;min-width:220px;font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--mute)}
+.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:0;border-radius:10px 10px 0 0;background:transparent;padding:9px 14px;color:var(--mute)}
+nav button.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--accent)}
+main{padding:0 22px 40px;max-width:1600px;margin:auto}
+.tab{display:none;animation:fadeIn .3s}.tab.on{display:block}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius) var(--radius);padding:16px}
+.layout{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:16px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+/* ======================= VEREDICTOS ======================= */
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.v-verified-agent{background:var(--ok)}.v-spoofed-agent{background:var(--high)}.v-unverified-agent{background:var(--warn)}
+.v-likely-automated{background:var(--purple)}.v-suspicious{background:var(--info)}.v-likely-human{background:var(--human)}
+.s-high{color:var(--high);font-weight:700}.s-warn{color:var(--warn);font-weight:700}.s-info{color:var(--info)}.s-none{color:var(--mute)}
+
+/* ======================= ESCENARIOS ======================= */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.filters button{padding:3px 10px;font-size:12px;border-radius:999px}
+.filters button.on{border-color:var(--accent);background:rgba(91,140,255,.18)}
+.scn{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;background:var(--panel2);transition:.2s;position:relative;overflow:hidden}
+.scn:hover{border-color:var(--accent)}
+.scn.running{box-shadow:var(--glow)}
+.scn.running::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(91,140,255,.25),transparent);animation:sweep 1s infinite}
+.scn h3{display:flex;justify-content:space-between;gap:8px}
+.scn p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.scn .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.step{font-size:11px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;animation:pop .3s both}
+.step.bad{border-color:var(--high);color:var(--high)}
+.result{font-size:12px;font-weight:700}.result.ok{color:var(--ok)}.result.no{color:var(--high)}
+.progress{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden;margin:8px 0;display:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--purple));transition:width .3s}
+
+/* ======================= ESCENARIO (STAGE) ======================= */
+.stage{display:grid;grid-template-columns:210px 1fr 270px;gap:14px;align-items:stretch}
+@media(max-width:1180px){.stage{grid-template-columns:1fr}}
+.st-req{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.st-req h5,.st-out h5,.grp-t{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.st-req .packet{position:absolute;right:-8px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);opacity:0}
+.stage.running .packet{animation:packet 1.2s infinite}
+.st-req .big{font-size:15px;font-weight:700;margin-bottom:4px}
+.groups{display:grid;gap:12px;position:relative}
+.grp{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 9px;text-align:left;min-height:84px;display:block;width:100%;transition:.25s}
+.tile .ic{font-size:18px}
+.tile .nm{font-weight:700;font-size:13px;padding-right:34px}
+.tile .tx{font-size:11px;color:var(--mute);line-height:1.3;display:block;margin-top:2px;max-height:2.6em;overflow:hidden}
+.tile .w{position:absolute;top:6px;right:8px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.tile.scan{border-color:var(--accent);box-shadow:var(--glow);animation:pulse .5s}
+.tile.hit{border-color:var(--purple);background:linear-gradient(160deg,rgba(168,118,255,.22),var(--bg2))}.tile.hit .w{color:var(--purple)}
+.tile.good{border-color:var(--ok);background:linear-gradient(160deg,rgba(47,194,123,.2),var(--bg2))}.tile.good .w{color:var(--ok)}
+.tile.id{border-color:var(--info);background:linear-gradient(160deg,rgba(76,195,255,.2),var(--bg2))}.tile.id .w{color:var(--info)}
+.tile.quiet{opacity:.65}
+.tile.sel{outline:2px solid var(--accent);outline-offset:1px}
+.tile.muted{opacity:.35;filter:grayscale(1)}.tile.muted .nm{text-decoration:line-through}
+.tile .mute-btn{position:absolute;bottom:5px;right:6px;font-size:11px;padding:0 5px;border-radius:6px;background:transparent;opacity:.0}
+.tile:hover .mute-btn,.tile.muted .mute-btn{opacity:1}
+.tile .pop{position:absolute;top:-6px;right:10px;font-weight:800;animation:rise .9s forwards;pointer-events:none}
+.st-out{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.gauge{width:100%;max-width:250px;margin:0 auto;display:block}
+.gauge .needle{transform-origin:100px 100px;transition:transform .7s cubic-bezier(.2,1.3,.3,1)}
+.gauge .zone{transition:stroke-dasharray .3s,stroke-dashoffset .3s}
+.scorebig{text-align:center;margin-top:-26px}
+.scorebig b{font-size:30px;font-variant-numeric:tabular-nums}
+.scorebig span{color:var(--mute)}
+.verdict{text-align:center;min-height:30px}
+.verdict .badge{font-size:14px;padding:4px 14px;animation:stamp .45s both}
+.whatif{font-size:12px;color:var(--warn);text-align:center;min-height:16px}
+.sliders{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;font-size:11px;color:var(--mute)}
+.sliders output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.alertbox{border:1px dashed var(--line);border-radius:10px;padding:8px;font-size:12px;display:flex;gap:8px;align-items:center}
+.alertbox .env{font-size:22px}
+.alertbox.sent .env{animation:fly 1s infinite alternate}
+.detailpane{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px}
+.learn,.note{border-radius:10px;padding:8px 11px;margin:8px 0;font-size:13px}
+.learn{background:rgba(76,195,255,.1);border:1px solid rgba(76,195,255,.4)}
+.note{background:rgba(242,169,59,.1);border:1px solid rgba(242,169,59,.45)}
+.kv{margin:5px 0}.kv .k{font-weight:700;color:var(--mute);margin-right:4px}
+
+/* ======================= TABLAS / BANDEJA ======================= */
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700;position:sticky;top:0;background:var(--panel)}
+tr.ev{cursor:pointer}tr.ev:hover{background:var(--panel2)}tr.ev.sel{background:rgba(91,140,255,.18)}
+tr.new{animation:flash 1.2s}
+.alert{white-space:pre-wrap;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:7px 10px;margin:6px 0;background:var(--panel2);font-size:12px;animation:slide .35s}
+.alert.high{border-left-color:var(--high)}.alert.info{border-left-color:var(--info)}
+
+/* ======================= MATRIZ ======================= */
+.heat td.c{text-align:center;font-size:12px;font-variant-numeric:tabular-nums;border-radius:4px;transition:.15s}
+.heat td.c:hover{outline:2px solid var(--accent)}
+.heat tr.row{cursor:pointer}.heat tr.row:hover td:first-child{color:var(--accent)}
+.heat tr.limit td:first-child{border-left:3px solid var(--high)}
+.heat tfoot td{font-weight:700;color:var(--mute);border-bottom:0}
+.colbar{height:5px;background:var(--bg2);border-radius:3px;margin-top:3px}.colbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.changed{outline:2px solid var(--warn);border-radius:6px}
+
+/* ======================= COMO FUNCIONA ======================= */
+.sec{margin-bottom:22px}
+.sec>h2{display:flex;align-items:center;gap:8px}
+.sec>h2 em{font-style:normal;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.node{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600;font-size:13px;transition:.25s;text-align:center}
+.node small{display:block;color:var(--mute);font-weight:400}
+.node.on{border-color:var(--accent);box-shadow:var(--glow);transform:translateY(-3px)}
+.arrow{color:var(--mute);position:relative;width:26px;height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 8px);background-size:16px 2px;animation:dash 1s linear infinite}
+.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--mute);border-right:0}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+@media(max-width:800px){.ladder{grid-template-columns:1fr 1fr}}
+.rung{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;transition:.25s;text-align:left}
+.rung:nth-child(1){min-height:90px}.rung:nth-child(2){min-height:120px}.rung:nth-child(3){min-height:150px}.rung:nth-child(4){min-height:180px}
+.rung.on{border-color:var(--accent);box-shadow:var(--glow)}
+.rung b{display:block;margin-bottom:3px}
+.checks{list-style:none;margin:8px 0;padding:0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);opacity:.35;transition:.3s}
+.checks li.show{opacity:1}
+.checks li .st{width:22px;text-align:center;font-weight:800}
+.checks li.pass{border-color:var(--ok)}.checks li.pass .st{color:var(--ok)}
+.checks li.fail{border-color:var(--high);background:rgba(255,93,93,.1)}.checks li.fail .st{color:var(--high)}
+.wire{height:46px;position:relative;margin:6px 0 2px}
+.wire .a,.wire .b{position:absolute;top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-weight:700}
+.wire .a{left:0}.wire .b{right:0}
+.wire .line{position:absolute;left:96px;right:96px;top:22px;height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 6px,transparent 6px 12px)}
+.wire .msg{position:absolute;top:15px;left:96px;width:16px;height:16px;border-radius:5px;background:var(--accent);box-shadow:0 0 12px var(--accent);opacity:0}
+.wire.go .msg{animation:travel 1.1s forwards}
+.tl{position:relative;height:110px;margin:10px 0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tl .axis{position:absolute;left:0;right:0;top:55px;height:2px;background:var(--line)}
+.tl .dot{position:absolute;top:44px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;transform:translateX(-50%);animation:pop .3s both;color:#fff}
+.tl .dot.sent{background:var(--ok)}.tl .dot.sup{background:transparent;border:2px dashed var(--mute);color:var(--mute)}.tl .dot.low{background:var(--bg);border:2px solid var(--line);color:var(--mute)}
+.tl .cd{position:absolute;top:8px;height:24px;background:rgba(242,169,59,.18);border:1px dashed var(--warn);border-radius:6px;font-size:11px;color:var(--warn);padding:2px 6px;overflow:hidden;white-space:nowrap}
+.tl .tick{position:absolute;bottom:4px;font-size:10px;color:var(--mute);transform:translateX(-50%)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.http{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap}
+.cz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:800px){.cz{grid-template-columns:1fr}}
+
+/* ======================= ANIMACIONES ======================= */
+@keyframes pulse{50%{transform:scale(1.04)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}70%{transform:scale(.95)}100%{opacity:1;transform:none}}
+@keyframes packet{0%{transform:translateX(0);opacity:1}100%{transform:translateX(34px);opacity:0}}
+@keyframes flash{from{background:rgba(91,140,255,.4)}}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}}
+@keyframes fly{to{transform:translate(6px,-4px) rotate(6deg)}}
+@keyframes dash{to{background-position:16px 0}}
+@keyframes travel{0%{left:96px;opacity:1}100%{left:calc(100% - 112px);opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🛰️ Vigía · Laboratorio</h1>
-  <p>¿Cómo sabe un sitio cuándo lo visita un agente de IA? Ejecuta un escenario y mira, señal por señal, <b>qué se vio, por qué importa y cómo se evade</b>.</p>
-  <button id="reset">Reiniciar memoria</button>
+  <div class="logo"><i>🛰️</i> Vigía · Laboratorio</div>
+  <p>¿Cómo sabe un sitio cuándo lo visita un agente de IA? Ejecuta, rompe y reconfigura: verás señal por señal <b>qué se vio, por qué importa y cómo se evade</b>.</p>
+  <div class="chips"><span class="chip">eventos <b id="c-ev">0</b></span><span class="chip">alertas enviadas <b id="c-sent">0</b></span><span class="chip">suprimidas <b id="c-sup">0</b></span></div>
+  <button class="sm" id="theme" title="Cambiar tema">🌓</button>
+  <button class="sm" id="reset">Reiniciar memoria</button>
 </header>
 <nav id="tabs">
-  <button data-tab="lab" class="on">Laboratorio</button>
-  <button data-tab="probe">Pruébalo tú</button>
-  <button data-tab="matrix">Matriz de evasión</button>
-  <button data-tab="how">Cómo funciona</button>
+  <button data-tab="lab" class="on">🔬 Laboratorio</button>
+  <button data-tab="probe">🧪 Pruébalo tú</button>
+  <button data-tab="matrix">🗺️ Matriz de evasión</button>
+  <button data-tab="how">📚 Cómo funciona</button>
 </nav>
 <main>
 
-<!-- ============ LABORATORIO ============ -->
-<section class="tab on" id="tab-lab">
-  <div class="grid">
-    <div>
-      <h2>1 · Elige un visitante</h2>
-      <div id="scenarios"></div>
-    </div>
-    <div>
-      <h2>2 · Mira qué concluyó Vigía</h2>
-      <div class="card" style="padding:0;overflow:auto;max-height:290px">
-        <table><thead><tr><th>Hora</th><th>Escenario / petición</th><th>IP</th><th>Veredicto</th><th>Pts</th><th>Sev.</th><th>Alerta</th></tr></thead><tbody id="feed"></tbody></table>
-        <div id="feed-empty" class="small" style="padding:12px">Aún no hay eventos. Ejecuta un escenario de la izquierda.</div>
-      </div>
-      <h2 style="margin-top:14px">3 · ¿Por qué? (evidencia)</h2>
-      <div class="card" id="detail"><span class="small">Haz clic en una fila para ver la evidencia.</span></div>
-      <h2 style="margin-top:14px">📬 Bandeja del dueño del sitio</h2>
-      <div class="small">Lo que recibiría el dueño. Fíjate en que NO todo genera mensaje (umbral) y que repetir el mismo caso en pocos segundos lo suprime (enfriamiento).</div>
-      <div id="alerts"></div>
-    </div>
+<!-- ================= LABORATORIO ================= -->
+<section class="tab on" id="tab-lab"><div class="pane"><div class="layout">
+  <div>
+    <h2>1 · Elige un visitante</h2>
+    <div class="row2"><button class="primary" id="run-all">▶ Ejecutar todos</button><span class="small" id="run-summary"></span></div>
+    <div class="progress" id="progress"><i></i></div>
+    <div class="filters" id="filters"></div>
+    <div id="scenarios"></div>
   </div>
-</section>
-
-<!-- ============ PRUÉBALO TÚ ============ -->
-<section class="tab" id="tab-probe">
-  <div class="cols">
-    <div class="card">
-      <h2>Arma tu propia petición</h2>
-      <label>Ruta</label>
-      <select id="p-path"><option>/llms.txt</option><option>/</option><option>/robots.txt</option><option>/docs/introduccion</option></select>
-      <label>IP de origen (simulada)</label>
-      <select id="p-ip">
-        <option value="203.0.113.50">203.0.113.50 — dentro del rango de OpenAI (fixture)</option>
-        <option value="198.51.100.20">198.51.100.20 — dentro del rango de Anthropic (fixture)</option>
-        <option value="100.64.9.9">100.64.9.9 — IP cualquiera (no está en ningún rango)</option>
-      </select>
-      <label>User-Agent</label>
-      <select id="p-ua">
-        <option value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.3; +https://openai.com/gptbot">GPTBot</option>
-        <option value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)">ClaudeBot</option>
-        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36">Chrome normal</option>
-        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36">HeadlessChrome</option>
-        <option value="curl/8.5.0">curl</option>
-        <option value="python-requests/2.32.3">python-requests</option>
-        <option value="CCBot/2.0 (https://commoncrawl.org/faq/)">CCBot</option>
-        <option value="">(sin User-Agent)</option>
-      </select>
-      <label><input type="checkbox" id="p-browserhdr" style="width:auto"> Enviar cabeceras de navegador (accept-language, sec-fetch-*, sec-ch-ua)</label>
-      <label>Firma criptográfica (Web Bot Auth)</label>
-      <select id="p-sign"><option value="">ninguna</option><option value="valid">válida (agente de demo)</option><option value="tampered">inválida (firma de otro sitio)</option></select>
-      <p class="small">Prueba combinaciones: <i>GPTBot + IP de OpenAI</i> (verificado) → <i>GPTBot + IP cualquiera</i> (suplantación) → <i>Chrome normal sin cabeceras</i> (incoherente).</p>
-      <button class="primary" id="p-go">Enviar petición</button>
+  <div>
+    <div class="row2" style="justify-content:space-between"><h2>2 · Mira cómo razona Vigía</h2>
+      <div class="row2"><button class="sm" id="replay">↻ Repetir animación</button><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none"><span>velocidad</span><input id="speed" type="range" min="1" max="5" value="3" style="width:90px"></label></div></div>
+    <div id="stage-lab"></div>
+    <div class="detailpane" id="detail-lab"><span class="small">Haz clic en cualquier capa para ver la evidencia. Pasa el cursor sobre una capa y pulsa ⊘ para simular «¿y si esta capa no existiera?».</span></div>
+    <h2 style="margin-top:16px">3 · Bitácora en vivo</h2>
+    <div class="card" style="padding:0;overflow:auto;max-height:280px">
+      <table><thead><tr><th>Hora</th><th>Escenario / petición</th><th>IP</th><th>Veredicto</th><th>Pts</th><th>Sev.</th><th>Alerta</th></tr></thead><tbody id="feed"></tbody></table>
+      <div id="feed-empty" class="small" style="padding:12px">Aún no hay eventos. Ejecuta un escenario de la izquierda.</div>
     </div>
-    <div class="card" id="probe-out"><span class="small">El resultado aparecerá aquí.</span></div>
+    <h2 style="margin-top:16px">📬 Bandeja del dueño del sitio</h2>
+    <div class="small">Lo que recibiría el dueño. NO todo genera mensaje (umbral) y repetir el mismo caso lo suprime (enfriamiento).</div>
+    <div id="alerts"></div>
   </div>
-</section>
+</div></div></section>
 
-<!-- ============ MATRIZ ============ -->
-<section class="tab" id="tab-matrix">
+<!-- ================= PRUÉBALO TÚ ================= -->
+<section class="tab" id="tab-probe"><div class="pane"><div class="layout">
+  <div>
+    <h2>Arma tu petición</h2>
+    <div class="row2" id="presets"></div>
+    <label>Ruta</label>
+    <select id="p-path"><option>/llms.txt</option><option>/</option><option>/robots.txt</option><option>/docs/introduccion</option></select>
+    <label>IP de origen (simulada)</label>
+    <select id="p-ip">
+      <option value="203.0.113.50">203.0.113.50 — rango de OpenAI (fixture)</option>
+      <option value="198.51.100.20">198.51.100.20 — rango de Anthropic (fixture)</option>
+      <option value="100.64.9.9">100.64.9.9 — IP cualquiera</option>
+    </select>
+    <label>User-Agent</label>
+    <select id="p-ua">
+      <option value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.3; +https://openai.com/gptbot">GPTBot</option>
+      <option value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)">ClaudeBot</option>
+      <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36">Chrome normal</option>
+      <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36">HeadlessChrome</option>
+      <option value="curl/8.5.0">curl</option>
+      <option value="python-requests/2.32.3">python-requests</option>
+      <option value="CCBot/2.0 (https://commoncrawl.org/faq/)">CCBot</option>
+      <option value="">(sin User-Agent)</option>
+    </select>
+    <label style="text-transform:none;display:flex;gap:6px;align-items:center"><input type="checkbox" id="p-browserhdr"> Enviar cabeceras de navegador (accept-language, sec-fetch-*, sec-ch-ua)</label>
+    <label>Firma criptográfica (Web Bot Auth)</label>
+    <select id="p-sign"><option value="">ninguna</option><option value="valid">válida (agente de demo)</option><option value="tampered">inválida (firma de otro sitio)</option></select>
+    <h3 style="margin-top:14px">Así viajaría por la red</h3>
+    <div class="http mono" id="p-preview"></div>
+    <button class="primary" id="p-go" style="margin-top:12px;width:100%">Enviar petición ▶</button>
+  </div>
+  <div>
+    <h2>Resultado</h2>
+    <div id="stage-probe"></div>
+    <div class="detailpane" id="detail-probe"><span class="small">Envía una petición para ver cómo la evalúa cada capa.</span></div>
+  </div>
+</div></div></section>
+
+<!-- ================= MATRIZ ================= -->
+<section class="tab" id="tab-matrix"><div class="pane">
   <h2>Matriz de evasión: ¿qué señal atrapa a quién?</h2>
-  <p class="small">Corre <b>todos</b> los escenarios en una instancia aparte. Las columnas son las capas de evidencia; ✓ = la señal se activó (con su peso). Las filas rojas son <b>falsos negativos o límites</b>: ningún método es perfecto, y mostrarlo es parte de la lección.</p>
-  <button class="primary" id="m-go">Calcular matriz</button>
-  <div class="card" style="overflow:auto;margin-top:10px"><table id="matrix"></table></div>
-</section>
+  <p class="small">Corre <b>todos</b> los escenarios en una instancia aparte. <span style="color:var(--purple)">Morado</span> = empuja hacia «automatizado»; <span style="color:var(--ok)">verde</span> = empuja hacia «humano». Las filas con borde rojo son <b>límites honestos</b>: ningún método es perfecto. Haz clic en una fila para verla en el laboratorio.</p>
+  <div class="row2">
+    <button class="primary" id="m-go">Calcular matriz</button>
+    <span class="small">Calibración en vivo —</span>
+    <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">«automatizado» desde <input type="range" id="m-th-a" min="10" max="100" value="60" style="width:110px"><output id="m-th-a-o">60</output></label>
+    <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">«sospechoso» desde <input type="range" id="m-th-s" min="0" max="90" value="30" style="width:110px"><output id="m-th-s-o">30</output></label>
+    <button class="sm ghost" id="m-th-r">restablecer</button>
+  </div>
+  <div class="small" id="m-sum" style="margin:8px 0"></div>
+  <div style="overflow:auto"><table class="heat" id="matrix"></table></div>
+</div></section>
 
-<!-- ============ CÓMO FUNCIONA ============ -->
-<section class="tab" id="tab-how">
-  <h2>El flujo de cada petición</h2>
-  <div class="pipe"><span>petición</span><b>→</b><span>normalizar (IP confiable)</span><b>→</b><span>8 señales de evidencia</span><b>→</b><span>identidad + puntaje</span><b>→</b><span>veredicto + severidad</span><b>→</b><span>alerta · aviso · (bloqueo opcional)</span></div>
-  <div class="cols">
-    <div class="card">
-      <h2>Capas de evidencia</h2>
-      <table>
-        <tr><th>Capa</th><th>Qué comprueba</th><th>Cómo se evade</th></tr>
-        <tr><td><b>User-Agent</b></td><td>Quién DICE ser</td><td>Cualquiera lo copia</td></tr>
-        <tr><td><b>IP / DNS inverso</b></td><td>Si la IP está en los rangos publicados</td><td>Bots sigilosos no se declaran; IPs residenciales</td></tr>
-        <tr><td><b>Firma Web Bot Auth</b></td><td>Posesión de una clave privada</td><td>No se evade, pero casi nadie firma aún</td></tr>
-        <tr><td><b>Cabeceras</b></td><td>Coherencia con un navegador real</td><td>Copiar todas las cabeceras</td></tr>
-        <tr><td><b>Recurso de máquina</b></td><td>llms.txt, robots.txt…</td><td>Es débil: lo piden humanos también</td></tr>
-        <tr><td><b>Canario</b></td><td>Siguió un enlace trampa</td><td>Solo atrapa a quien sigue enlaces</td></tr>
-        <tr><td><b>Comportamiento</b></td><td>Ritmo, recursos, regularidad</td><td>Navegador real con tiempos humanos</td></tr>
-        <tr><td><b>Baliza JS</b></td><td>¿Ejecuta JS? ¿webdriver?</td><td>Modo "stealth"</td></tr>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Cómo mitiga el problema (y cómo NO)</h2>
-      <ul>
-        <li><b>Visibilidad:</b> cada visita queda registrada con su evidencia.</li>
-        <li><b>Alerta al dueño</b> con umbral + enfriamiento (evita la fatiga de alertas).</li>
-        <li><b>Aviso</b> en <code>llms.txt</code>, <code>robots.txt</code> y cabeceras: disuasivo y deja constancia. <b>No es vinculante.</b></li>
-        <li><b>Preferencia de uso</b> <code>Content-Usage: train-ai=n</code> (borrador IETF aipref).</li>
-        <li><b>Respuesta graduada:</b> observar por defecto; bloquear solo suplantaciones confirmadas y solo si lo activas.</li>
-        <li><b>No promete</b> detectar agentes con navegador real que se portan como personas (ver la matriz).</li>
-      </ul>
-      <p class="small">Documentación completa: <code>docs/INVESTIGACION.md</code>, <code>docs/GUIA-DE-ESTUDIO.md</code> y <code>docs/decisiones/</code>.</p>
-      <div id="ranges" class="small"></div>
+<!-- ================= CÓMO FUNCIONA ================= -->
+<section class="tab" id="tab-how"><div class="pane">
+
+  <div class="sec">
+    <h2><em>1</em> El viaje de cada petición <button class="sm" id="flow-play">▶ animar</button></h2>
+    <div class="flow" id="flow"></div>
+    <div class="learn" id="flow-info">Haz clic en cualquier paso (o pulsa «animar»).</div>
+  </div>
+
+  <div class="sec">
+    <h2><em>2</em> La escalera de la identidad</h2>
+    <p class="small">Decir «soy GPTBot» no vale nada: es un texto. Cuanto más arriba, más difícil de falsificar. Haz clic en cada peldaño.</p>
+    <div class="ladder" id="ladder"></div>
+    <div class="learn" id="ladder-info"></div>
+  </div>
+
+  <div class="sec">
+    <h2><em>3</em> Firma criptográfica (Web Bot Auth): intenta engañarla</h2>
+    <div class="cols">
+      <div>
+        <label>Elige qué hace el agente</label>
+        <select id="wba-case"></select>
+        <div class="row2" style="margin-top:8px"><button class="primary" id="wba-go">▶ Enviar petición firmada</button></div>
+        <div class="wire" id="wba-wire"><div class="a">🤖 Agente</div><div class="line"></div><div class="msg"></div><div class="b">🌐 Sitio</div></div>
+        <div class="small" id="wba-hint"></div>
+      </div>
+      <ul class="checks" id="wba-checks"></ul>
     </div>
   </div>
-</section>
 
+  <div class="sec">
+    <h2><em>4</em> Canarios (honeypots): quién sigue un enlace que nadie debería seguir</h2>
+    <div class="cols">
+      <div>
+        <label>Visitante</label>
+        <select id="hp-case"></select>
+        <div class="http mono" id="hp-doc" style="margin-top:8px"></div>
+      </div>
+      <ul class="checks" id="hp-checks"></ul>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><em>5</em> Alertas sin ruido: umbral + enfriamiento <button class="sm" id="al-reset">limpiar</button></h2>
+    <div class="row2">
+      <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">enfriamiento <input id="al-cd" type="range" min="1" max="10" value="4" style="width:110px"><output id="al-cd-o">4 s</output></label>
+      <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">avisar desde <select id="al-min" style="width:auto"><option value="1">info</option><option value="2" selected>aviso</option><option value="3">alto</option></select></label>
+      <span class="small">Emite eventos del <b>mismo visitante</b>:</span>
+      <button class="sm" data-al="1">info</button><button class="sm" data-al="2">aviso</button><button class="sm" data-al="3">ALTO</button>
+      <button class="sm ghost" data-adv="1">⏩ +1 s</button><button class="sm ghost" data-adv="3">⏩ +3 s</button>
+    </div>
+    <div class="tl" id="al-tl"></div>
+    <div class="small" id="al-log"></div>
+  </div>
+
+  <div class="sec">
+    <h2><em>6</em> Qué mitiga y qué NO</h2>
+    <div class="cz">
+      <div class="card"><h3>✅ Sí aporta</h3><ul><li><b>Visibilidad:</b> cada visita deja evidencia.</li><li><b>Alerta al dueño</b> con umbral y enfriamiento.</li><li><b>Identidad verificable</b> para bots honestos.</li><li><b>Suplantaciones</b> detectadas (UA sin IP correcta).</li></ul></div>
+      <div class="card"><h3>📜 Es declarativo</h3><ul><li><b>Aviso</b> en llms.txt, robots.txt y cabeceras: disuade y deja constancia, <b>no obliga</b>.</li><li><code>Content-Usage: train-ai=n</code> (borrador IETF aipref).</li><li>Respuesta graduada: observar por defecto; bloquear solo si lo activas.</li></ul></div>
+      <div class="card"><h3>⚠️ No promete</h3><ul><li>Detectar un <b>agente con navegador real</b> que actúa como persona (mira la matriz).</li><li>Saber si un mensaje llegó a leerse.</li><li>Que los pesos sean «verdad»: son criterio de diseño.</li></ul></div>
+    </div>
+    <p class="small" id="ranges"></p>
+    <p class="small">Documentación: <code>docs/INVESTIGACION.md</code> · <code>docs/GUIA-DE-ESTUDIO.md</code> · <code>docs/decisiones/</code></p>
+  </div>
+  <div class="sec">
+    <h2><em>7</em> Material de estudio: otros proyectos que atacan lo mismo</h2>
+    <p class="small">Lista hecha por búsqueda el 2-dic-2026; no se auditó su código. Revisa licencia y último commit antes de usarlos. Detalle y ejercicio en <code>docs/MATERIAL-DE-ESTUDIO.md</code>.</p>
+    <div class="row2" id="repo-filters"></div>
+    <div class="cz" id="repos"></div>
+  </div>
+</div></section>
 </main>
+
 <script>
+/* =====================================================================
+   PANEL DEL LABORATORIO — sin dependencias, JavaScript plano.
+   Estructura: utilidades → Stage (el diagrama animado) → pestañas.
+   ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const api = (path, body) => fetch(path, body ? { method: 'POST', body: JSON.stringify(body) } : undefined).then((r) => r.json());
+
 const VERDICT = { 'verified-agent': 'Agente verificado', 'spoofed-agent': 'Suplantación', 'unverified-agent': 'Agente no verificable',
   'likely-automated': 'Automatizado probable', suspicious: 'Sospechoso', 'likely-human': 'Probable humano' };
 const SEV = { none: '—', info: 'info', warn: 'aviso', high: 'ALTO' };
 const ALERT = { sent: '✉ enviada', 'below-threshold': 'bajo umbral', 'suppressed-cooldown': '⏳ suprimida' };
-const SIGNAME = { 'ua-declared': 'User-Agent', 'ip-verification': 'IP/DNS', 'web-bot-auth': 'Firma', 'header-consistency': 'Cabeceras',
-  'machine-resource': 'Recurso máquina', honeypot: 'Canario', behavior: 'Comportamiento', 'client-js': 'Baliza JS' };
-
-let events = [], scenarios = {}, selected = null;
+const SIGMETA = [
+  { id: 'ua-declared', nm: 'User-Agent', ic: '🪪', grp: 'id' },
+  { id: 'ip-verification', nm: 'IP / DNS', ic: '🌐', grp: 'id' },
+  { id: 'web-bot-auth', nm: 'Firma', ic: '🔏', grp: 'id' },
+  { id: 'header-consistency', nm: 'Cabeceras', ic: '🧾', grp: 'beh' },
+  { id: 'machine-resource', nm: 'Recurso máquina', ic: '📄', grp: 'beh' },
+  { id: 'honeypot', nm: 'Canario', ic: '🪤', grp: 'beh' },
+  { id: 'behavior', nm: 'Ritmo', ic: '⏱️', grp: 'beh' },
+  { id: 'client-js', nm: 'Baliza JS', ic: '🧪', grp: 'beh' },
+];
+const SIGNAME = Object.fromEntries(SIGMETA.map((m) => [m.id, m.nm]));
+const RANK = { cryptographic: 5, network: 4, spoofed: 3, claimed: 2, none: 0 };
+let TH = { automated: 60, suspicious: 30 };
+const speedMs = () => (REDUCED ? 0 : [0, 420, 300, 190, 110, 50][Number($('#speed').value)]);
 const badge = (v) => `<span class="badge v-${v}">${esc(VERDICT[v] ?? v)}</span>`;
 
-// ---------- pestañas ----------
-$('#tabs').addEventListener('click', (e) => {
-  const t = e.target.closest('button'); if (!t) return;
-  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b === t));
-  document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t.dataset.tab));
-});
-
-// ---------- detalle de un evento ----------
-function renderDetail(ev, into = $('#detail')) {
-  if (!ev) { into.innerHTML = '<span class="small">Sin datos.</span>'; return; }
-  const a = ev.assessment;
-  const sc = ev.scenario && scenarios[ev.scenario];
-  const sigs = [...a.signals].sort((x, y) => (y.fired - x.fired) || (Math.abs(y.weight) - Math.abs(x.weight)));
-  into.innerHTML = `
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      ${badge(a.verdict)} <b>Puntaje ${a.score}/100</b> · severidad <span class="s-${a.severity}">${SEV[a.severity]}</span>
-      · alerta: <b>${esc(ALERT[ev.alert.status])}</b>
-    </div>
-    <div class="bar" style="margin:6px 0"><i style="width:${a.score}%"></i></div>
-    <div class="small mono">${esc(a.request.method)} ${esc(a.request.path)} · IP ${esc(a.request.ip)} · UA: ${esc(a.request.userAgent || '(vacío)')}</div>
-    <p><b>Identidad:</b> nivel <code>${esc(a.identity.level)}</code> — ${esc(a.identity.label || 'sin identidad declarada')}. <span class="small">${esc(a.identity.detail)}</span></p>
-    <p><b>Qué hizo el sistema:</b> ${ev.actions.map(esc).join(' · ')}</p>
-    ${sc ? `<div class="learn"><b>Qué aprendes:</b> ${esc(sc.teaches)}</div>` : ''}
-    ${sc && sc.limitation ? `<div class="note"><b>Límite honesto:</b> ${esc(sc.limitation)}</div>` : ''}
-    <h4 style="margin:10px 0 0">Evidencia por capa</h4>
-    ${sigs.map((s) => `
-      <div class="sig ${s.fired ? (s.weight < 0 ? 'neg' : 'fired') : ''}">
-        <h4><span>${s.fired ? '●' : '○'} ${esc(s.title)}</span><span>${s.fired ? (s.weight > 0 ? '+' : '') + s.weight : '0'}</span></h4>
-        <div><span class="k">Se vio:</span> ${esc(s.evidence)}</div>
-        ${s.fired || true ? `<details><summary class="small">¿Por qué importa y cómo se evade?</summary>
-          <div class="small"><span class="k">Por qué importa:</span> ${esc(s.why)}</div>
-          <div class="small"><span class="k">Cómo se evade / límites:</span> ${esc(s.limits)}</div></details>` : ''}
-      </div>`).join('')}`;
+/** Mismo criterio que src/engine/analyze.ts (verdictFor): lo repetimos aquí para poder SIMULAR sin volver al servidor. */
+function verdictFor(level, score, th = TH) {
+  if (level === 'cryptographic' || level === 'network') return 'verified-agent';
+  if (level === 'spoofed') return 'spoofed-agent';
+  if (level === 'claimed') return 'unverified-agent';
+  if (score >= th.automated) return 'likely-automated';
+  if (score >= th.suspicious) return 'suspicious';
+  return 'likely-human';
+}
+function recompute(signals, muted, th = TH) {
+  const act = signals.filter((s) => !muted.has(s.id));
+  let level = 'none';
+  for (const s of act) if (s.fired && s.identity && RANK[s.identity.level] > RANK[level]) level = s.identity.level;
+  const score = Math.max(0, Math.min(100, act.reduce((n, s) => n + (s.fired ? s.weight : 0), 0)));
+  return { level, score, verdict: verdictFor(level, score, th) };
 }
 
-// ---------- bitácora ----------
+/* ============================ STAGE ============================
+   El diagrama animado: petición → 8 capas de evidencia → puntaje/veredicto → alerta.
+   Se usa en «Laboratorio» y en «Pruébalo tú» (dos instancias independientes). */
+class Stage {
+  constructor(root, detail) {
+    this.root = root; this.detailEl = detail; this.muted = new Set(); this.ev = null; this.token = 0; this.sel = null;
+    root.innerHTML = `
+    <div class="stage">
+      <div class="st-req"><h5>Petición</h5><div class="big" data-f="path">—</div><div class="mono" data-f="req">Esperando…</div><div class="packet"></div></div>
+      <div class="groups">
+        <div class="grp"><div class="grp-t">Capa A · Identidad — ¿quién dice ser y cuánto se comprueba?</div><div class="tiles" data-g="id"></div></div>
+        <div class="grp"><div class="grp-t">Capa B · Comportamiento — ¿se porta como una persona?</div><div class="tiles" data-g="beh"></div></div>
+      </div>
+      <div class="st-out">
+        <h5>Conclusión</h5>
+        <svg class="gauge" viewBox="0 0 200 118" aria-label="Medidor de automatización">
+          <g data-f="zones" fill="none" stroke-width="16"></g>
+          <g class="needle" data-f="needle"><line x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
+        </svg>
+        <div class="scorebig"><b data-f="score">0</b><span> / 100</span></div>
+        <div class="verdict" data-f="verdict"></div>
+        <div class="whatif" data-f="whatif"></div>
+        <div class="sliders"><span>auto.</span><input type="range" min="10" max="100" data-th="automated"><output data-o="automated"></output><span>sosp.</span><input type="range" min="0" max="90" data-th="suspicious"><output data-o="suspicious"></output></div>
+        <div class="alertbox" data-f="alert"><span class="env">📭</span><span>Sin alerta todavía</span></div>
+        <div class="small" data-f="actions"></div>
+      </div>
+    </div>`;
+    this.q = (s) => root.querySelector(s);
+    for (const m of SIGMETA) {
+      const t = document.createElement('button');
+      t.className = 'tile'; t.dataset.sig = m.id;
+      t.innerHTML = `<span class="ic">${m.ic}</span> <span class="nm">${m.nm}</span><span class="w"></span><span class="tx">sin datos</span><span class="mute-btn" title="¿Y si esta capa no existiera?">⊘</span>`;
+      this.q(`[data-g=${m.grp}]`).appendChild(t);
+    }
+    this.root.addEventListener('click', (e) => {
+      const mb = e.target.closest('.mute-btn');
+      const t = e.target.closest('.tile'); if (!t) return;
+      if (mb) { this.toggleMute(t.dataset.sig); return; }
+      this.select(t.dataset.sig);
+    });
+    $$('[data-th]', root).forEach((r) => r.addEventListener('input', () => {
+      TH[r.dataset.th] = Number(r.value); syncSliders(); this.refreshConclusion(false); if (typeof drawMatrix === 'function') drawMatrix();
+    }));
+    this.drawZones(); this.setNeedle(0);
+    this.syncSliders();
+  }
+  syncSliders() { $$('[data-th]', this.root).forEach((r) => { r.value = TH[r.dataset.th]; this.q(`[data-o=${r.dataset.th}]`).textContent = TH[r.dataset.th]; }); this.drawZones(); }
+  /** Dibuja las 3 zonas del medidor (humano / sospechoso / automatizado) según los umbrales actuales. */
+  drawZones() {
+    const R = 80, L = Math.PI * R, a = TH.suspicious / 100 * L, b = TH.automated / 100 * L;
+    const seg = (from, to, color) => `<path d="M20 100 A80 80 0 0 1 180 100" stroke="${color}" stroke-dasharray="${Math.max(0, to - from)} ${L * 2}" stroke-dashoffset="${-from}" class="zone"/>`;
+    this.q('[data-f=zones]').innerHTML = seg(0, a, 'var(--human)') + seg(a, b, 'var(--info)') + seg(b, L, 'var(--purple)');
+  }
+  setNeedle(score) { this.q('[data-f=needle]').style.transform = `rotate(${-90 + score * 1.8}deg)`; this.q('[data-f=score]').textContent = Math.round(score); }
+  tile(id) { return this.q(`.tile[data-sig=${id}]`); }
+  resetTiles() { for (const m of SIGMETA) { const t = this.tile(m.id); t.className = 'tile' + (this.muted.has(m.id) ? ' muted' : ''); t.querySelector('.w').textContent = ''; t.querySelector('.tx').textContent = '…'; } }
+  paintTile(s, animate) {
+    const t = this.tile(s.id); if (!t) return;
+    const muted = this.muted.has(s.id);
+    let cls = 'quiet', w = '·';
+    if (s.fired && s.identity && s.identity.level !== 'none' && s.weight === 0) { cls = 'id'; w = '●'; }
+    else if (s.fired && s.weight > 0) { cls = 'hit'; w = '+' + s.weight; }
+    else if (s.fired && s.weight < 0) { cls = 'good'; w = String(s.weight).replace('-', '−'); }
+    else if (s.fired) { cls = 'id'; w = '●'; }
+    t.className = `tile ${cls}${muted ? ' muted' : ''}${this.sel === s.id ? ' sel' : ''}`;
+    t.querySelector('.w').textContent = w;
+    const tx = s.identity && s.fired ? (s.identity.label || s.identity.level) + ' · ' + s.identity.level : s.evidence;
+    t.querySelector('.tx').textContent = tx; t.title = s.evidence;
+    if (animate && s.fired && s.weight) { const p = document.createElement('span'); p.className = 'pop'; p.style.color = s.weight > 0 ? 'var(--purple)' : 'var(--ok)'; p.textContent = w; t.appendChild(p); setTimeout(() => p.remove(), 900); }
+  }
+  toggleMute(id) {
+    if (!this.ev) return;
+    this.muted.has(id) ? this.muted.delete(id) : this.muted.add(id);
+    this.ev.assessment.signals.forEach((s) => this.paintTile(s, false));
+    this.refreshConclusion(false); this.renderDetail();
+  }
+  select(id) { this.sel = id; this.ev?.assessment.signals.forEach((s) => this.paintTile(s, false)); this.renderDetail(); }
+  /** Puntaje + veredicto considerando capas silenciadas y umbrales (la «simulación»). */
+  refreshConclusion(animate) {
+    if (!this.ev) return;
+    const a = this.ev.assessment, r = recompute(a.signals, this.muted);
+    this.setNeedle(r.score);
+    this.q('[data-f=verdict]').innerHTML = badge(r.verdict);
+    const base = verdictFor(a.identity.level, a.score, { automated: 60, suspicious: 30 });
+    const changed = this.muted.size > 0 || TH.automated !== 60 || TH.suspicious !== 30;
+    this.q('[data-f=whatif]').textContent = changed ? (r.verdict !== base ? `⚠ Simulación: pasaría de «${VERDICT[base]}» a «${VERDICT[r.verdict]}»` : 'Simulación: el veredicto no cambia') : '';
+  }
+  /** Reproduce la evaluación capa por capa. Un nuevo `play` cancela al anterior. */
+  async play(ev, { instant = false } = {}) {
+    const my = ++this.token; this.ev = ev; this.muted = new Set(); this.sel = null;
+    const a = ev.assessment, stage = this.q('.stage');
+    this.q('[data-f=path]').textContent = `${a.request.method} ${a.request.path.length > 22 ? a.request.path.slice(0, 22) + '…' : a.request.path}`;
+    this.q('[data-f=req]').innerHTML = `IP ${esc(a.request.ip)}<br>UA: ${esc((a.request.userAgent || '(vacío)').slice(0, 90))}`;
+    this.q('[data-f=verdict]').innerHTML = ''; this.q('[data-f=whatif]').textContent = '';
+    this.q('[data-f=alert]').className = 'alertbox'; this.q('[data-f=alert]').innerHTML = '<span class="env">⏳</span><span>evaluando…</span>';
+    this.q('[data-f=actions]').textContent = '';
+    this.resetTiles(); this.setNeedle(0);
+    const d = instant ? 0 : speedMs();
+    stage.classList.add('running');
+    let run = 0;
+    for (const m of SIGMETA) {
+      const s = a.signals.find((x) => x.id === m.id); if (!s) continue;
+      if (d) { this.tile(m.id).classList.add('scan'); await sleep(d); if (my !== this.token) return; }
+      this.paintTile(s, !!d);
+      if (s.fired) run = Math.max(0, Math.min(100, run + s.weight));
+      this.setNeedle(run);
+      if (d) await sleep(d / 2); if (my !== this.token) return;
+    }
+    stage.classList.remove('running');
+    this.refreshConclusion(true);
+    const al = ev.alert.status;
+    this.q('[data-f=alert]').className = 'alertbox ' + (al === 'sent' ? 'sent' : '');
+    this.q('[data-f=alert]').innerHTML = al === 'sent' ? '<span class="env">✉️</span><span><b>Alerta enviada al dueño</b><br>severidad ' + SEV[a.severity] + '</span>'
+      : al === 'suppressed-cooldown' ? '<span class="env">⏳</span><span><b>Suprimida</b> por enfriamiento: ya se avisó de esto hace poco</span>'
+      : '<span class="env">📭</span><span><b>Sin alerta</b>: bajo el umbral configurado</span>';
+    this.q('[data-f=actions]').textContent = 'Acciones: ' + ev.actions.join(' · ');
+    // Seleccionar automáticamente la capa más influyente.
+    const top = [...a.signals].filter((s) => s.fired).sort((x, y) => Math.abs(y.weight) - Math.abs(x.weight) || (y.identity ? 1 : 0) - (x.identity ? 1 : 0))[0];
+    this.select(top ? top.id : a.signals[0].id);
+  }
+  renderDetail() {
+    const a = this.ev?.assessment; if (!a) return;
+    const s = a.signals.find((x) => x.id === this.sel);
+    const sc = this.ev.scenario && scenarios[this.ev.scenario];
+    const muted = s && this.muted.has(s.id);
+    this.detailEl.innerHTML = `
+      ${sc ? `<div class="learn"><b>Qué aprendes:</b> ${esc(sc.teaches)}</div>` : ''}
+      ${sc && sc.limitation ? `<div class="note"><b>Límite honesto:</b> ${esc(sc.limitation)}</div>` : ''}
+      <p style="margin:6px 0"><b>Identidad:</b> nivel <code>${esc(a.identity.level)}</code> — ${esc(a.identity.label || 'sin identidad declarada')}. <span class="small">${esc(a.identity.detail)}</span></p>
+      ${s ? `<h3 style="margin-top:10px">${SIGMETA.find((m) => m.id === s.id)?.ic ?? ''} ${esc(s.title)} <span class="small">· ${s.fired ? 'se activó (' + (s.weight > 0 ? '+' : '') + s.weight + ')' : 'sin indicios'}</span>
+        <button class="sm" id="mute-this">${muted ? 'Restaurar esta capa' : '⊘ Simular sin esta capa'}</button></h3>
+        <div class="kv"><span class="k">Se vio:</span>${esc(s.evidence)}</div>
+        <div class="kv"><span class="k">Por qué importa:</span>${esc(s.why)}</div>
+        <div class="kv"><span class="k">Cómo se evade / límites:</span>${esc(s.limits)}</div>` : ''}`;
+    $('#mute-this', this.detailEl)?.addEventListener('click', () => this.toggleMute(this.sel));
+  }
+}
+function syncSliders() { for (const st of [stageLab, stageProbe]) st?.syncSliders(); }
+
+/* ============================ ESTADO GLOBAL ============================ */
+let events = [], scenarios = {}, selected = null, lastCfg = null;
+const results = {};
+let stageLab, stageProbe;
+
+/* ---------- pestañas ---------- */
+$('#tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return; showTab(t.dataset.tab);
+});
+function showTab(name) {
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + name));
+}
+$('#theme').addEventListener('click', () => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark'; });
+
+/* ---------- bitácora ---------- */
+function updateChips() {
+  $('#c-ev').textContent = events.length;
+  $('#c-sent').textContent = events.filter((e) => e.alert.status === 'sent').length;
+  $('#c-sup').textContent = events.filter((e) => e.alert.status === 'suppressed-cooldown').length;
+}
 function addEvent(ev, render = true) {
   if (events.some((e) => e.seq === ev.seq)) return;
-  events.push(ev);
-  if (events.length > 300) events.shift();
-  if (render) drawFeed();
+  events.push(ev); if (events.length > 300) events.shift();
+  updateChips(); if (render) drawFeed(ev.seq);
 }
-function drawFeed() {
-  const rows = [...events].reverse().filter((e) => !['CSS', 'JS'].includes(e.assessment.request.path)).slice(0, 60);
+function drawFeed(newSeq) {
+  const rows = [...events].reverse().filter((e) => !e.assessment.request.path.startsWith('/__vigia/')).slice(0, 60);
   $('#feed-empty').style.display = rows.length ? 'none' : 'block';
   $('#feed').innerHTML = rows.map((e) => {
-    const a = e.assessment;
-    return `<tr class="ev ${selected === e.seq ? 'sel' : ''}" data-seq="${e.seq}">
+    const a = e.assessment, p = a.request.path;
+    return `<tr class="ev ${selected === e.seq ? 'sel' : ''} ${newSeq === e.seq ? 'new' : ''}" data-seq="${e.seq}">
       <td class="small">${new Date(a.at).toLocaleTimeString()}</td>
-      <td>${e.scenario ? `<b>${esc(e.scenario)}</b><br>` : ''}<span class="mono">${esc(a.request.method)} ${esc(a.request.path.length > 40 ? a.request.path.slice(0, 40) + '…' : a.request.path)}</span></td>
+      <td>${e.scenario ? `<b>${esc(e.scenario)}</b><br>` : ''}<span class="mono">${esc(a.request.method)} ${esc(p.length > 40 ? p.slice(0, 40) + '…' : p)}</span></td>
       <td class="mono">${esc(a.request.ip)}</td><td>${badge(a.verdict)}</td><td>${a.score}</td>
       <td class="s-${a.severity}">${SEV[a.severity]}</td><td class="small">${esc(ALERT[e.alert.status])}</td></tr>`;
   }).join('');
 }
 $('#feed').addEventListener('click', (e) => {
   const tr = e.target.closest('tr.ev'); if (!tr) return;
-  selected = Number(tr.dataset.seq); drawFeed(); renderDetail(events.find((x) => x.seq === selected));
+  selected = Number(tr.dataset.seq); drawFeed(); stageLab.play(events.find((x) => x.seq === selected), { instant: true });
 });
-
 async function refreshAlerts() {
-  const st = await (await fetch('/lab/api/state')).json();
+  const st = await api('/lab/api/state');
   $('#alerts').innerHTML = st.alerts.length
     ? [...st.alerts].reverse().slice(0, 12).map((a) => `<div class="alert ${esc(a.severity)}">${esc(a.text)}</div>`).join('')
     : '<div class="small" style="padding:6px 0">Sin mensajes todavía.</div>';
 }
 
-// ---------- escenarios ----------
+/* ---------- escenarios ---------- */
+let filter = 'all';
+function drawFilters() {
+  const opts = [['all', 'Todos'], ...Object.entries(VERDICT)];
+  $('#filters').innerHTML = opts.map(([k, v]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${esc(v)}</button>`).join('');
+}
+$('#filters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; drawFilters(); drawScenarios(); });
 function drawScenarios() {
-  $('#scenarios').innerHTML = Object.values(scenarios).map((s) => `
-    <div class="scn"><h3>${esc(s.title)}</h3><p>${esc(s.story)}</p>
-      <div class="row"><span class="small">esperado: ${badge(s.expect)}</span><button class="primary" data-run="${esc(s.id)}">Ejecutar</button></div></div>`).join('');
+  $('#scenarios').innerHTML = Object.values(scenarios).filter((s) => filter === 'all' || s.expect === filter).map((s) => {
+    const r = results[s.id];
+    return `<div class="scn" id="scn-${esc(s.id)}"><h3>${esc(s.title)} ${r ? `<span class="result ${r.ok ? 'ok' : 'no'}">${r.ok ? '✔ coincide' : '✘ ' + esc(VERDICT[r.verdict])}</span>` : ''}</h3><p>${esc(s.story)}</p>
+      <div class="row"><span class="small">esperado: ${badge(s.expect)}</span><button class="primary sm" data-run="${esc(s.id)}">Ejecutar ▶</button></div>
+      <div class="steps">${r ? r.steps.map((st, i) => `<span class="step ${st.status >= 400 ? 'bad' : ''}" style="animation-delay:${i * 40}ms" title="${esc(st.label)}">${esc(st.method)} ${esc(st.path.length > 22 ? st.path.slice(0, 22) + '…' : st.path)} · ${st.status}</span>`).join('') : ''}</div></div>`;
+  }).join('') || '<div class="small">Ningún escenario con ese veredicto esperado.</div>';
+}
+async function runScenario(id, { instant = false } = {}) {
+  const card = $('#scn-' + CSS.escape(id)); card?.classList.add('running');
+  try {
+    const run = await api('/lab/api/simulate', { scenarioId: id });
+    results[id] = { ok: run.final?.assessment.verdict === scenarios[id].expect, verdict: run.final?.assessment.verdict, steps: run.steps };
+    if (run.final) { selected = run.final.seq; stageLab.play(run.final, { instant }); }
+    drawScenarios(); drawFeed(); refreshAlerts(); summary();
+    return run;
+  } finally { $('#scn-' + CSS.escape(id))?.classList.remove('running'); }
+}
+function summary() {
+  const n = Object.keys(results).length, ok = Object.values(results).filter((r) => r.ok).length;
+  $('#run-summary').textContent = n ? `${ok}/${n} con el veredicto esperado` : '';
 }
 $('#scenarios').addEventListener('click', async (e) => {
-  const b = e.target.closest('button[data-run]'); if (!b) return;
-  b.disabled = true;
+  const b = e.target.closest('button[data-run]'); if (!b) return; b.disabled = true;
+  try { await runScenario(b.dataset.run); } finally { b.disabled = false; }
+});
+$('#run-all').addEventListener('click', async () => {
+  const b = $('#run-all'), p = $('#progress'); b.disabled = true; p.style.display = 'block';
+  const ids = Object.keys(scenarios);
+  for (let i = 0; i < ids.length; i++) { await runScenario(ids[i], { instant: true }); p.firstElementChild.style.width = ((i + 1) / ids.length * 100) + '%'; }
+  setTimeout(() => { p.style.display = 'none'; p.firstElementChild.style.width = '0'; }, 800); b.disabled = false;
+});
+$('#replay').addEventListener('click', () => { if (stageLab.ev) stageLab.play(stageLab.ev); });
+$('#reset').addEventListener('click', async () => {
+  await api('/lab/api/reset', {}); events = []; selected = null; for (const k in results) delete results[k];
+  updateChips(); drawFeed(); drawScenarios(); refreshAlerts(); summary();
+});
+
+/* ============================ PRUÉBALO TÚ ============================ */
+const PRESETS = [
+  { n: '🤖 GPTBot real', ip: '203.0.113.50', ua: 0, hdr: false, sign: '', path: '/llms.txt' },
+  { n: '🎭 GPTBot falso', ip: '100.64.9.9', ua: 0, hdr: false, sign: '', path: '/llms.txt' },
+  { n: '🙂 Chrome normal', ip: '100.64.9.9', ua: 2, hdr: true, sign: '', path: '/' },
+  { n: '🫥 Chrome sin cabeceras', ip: '100.64.9.9', ua: 2, hdr: false, sign: '', path: '/' },
+  { n: '👻 Headless', ip: '100.64.9.9', ua: 3, hdr: false, sign: '', path: '/' },
+  { n: '🐍 python-requests', ip: '100.64.9.9', ua: 5, hdr: false, sign: '', path: '/llms.txt' },
+  { n: '🔏 Agente firmado', ip: '100.64.9.9', ua: 7, hdr: false, sign: 'valid', path: '/llms.txt' },
+];
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button class="sm" data-pre="${i}">${p.n}</button>`).join('');
+$('#presets').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pre]'); if (!b) return; const p = PRESETS[b.dataset.pre];
+  $('#p-path').value = p.path; $('#p-ip').value = p.ip; $('#p-ua').selectedIndex = p.ua; $('#p-browserhdr').checked = p.hdr; $('#p-sign').value = p.sign;
+  previewReq(); $('#p-go').click();
+});
+function probeHeaders() {
+  const h = { 'user-agent': $('#p-ua').value, accept: '*/*' };
+  if ($('#p-browserhdr').checked) Object.assign(h, { accept: 'text/html,application/xhtml+xml,*/*;q=0.8', 'accept-language': 'es-CL,es;q=0.9', 'sec-ch-ua': '"Chromium";v="131"', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-dest': 'document' });
+  return h;
+}
+function previewReq() {
+  const h = probeHeaders(), sign = $('#p-sign').value;
+  $('#p-preview').textContent = `GET ${$('#p-path').value} HTTP/1.1\nhost: ejemplo.cl\n` + Object.entries(h).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${v}`).join('\n') +
+    (sign ? `\nsignature-agent: "https://agente-demo.test"\nsignature-input: sig1=("@authority" "signature-agent");…\nsignature: sig1=:${sign === 'valid' ? 'MEUCIQ…' : 'ZmlybWEgZGU…(de otro sitio)'}:` : '') + `\n\n(origen simulado: ${$('#p-ip').value})`;
+}
+$$('#tab-probe select,#tab-probe input').forEach((el) => el.addEventListener('input', previewReq));
+$('#p-go').addEventListener('click', async () => {
+  const b = $('#p-go'); b.disabled = true;
   try {
-    const run = await (await fetch('/lab/api/simulate', { method: 'POST', body: JSON.stringify({ scenarioId: b.dataset.run }) })).json();
-    if (run.final) { selected = run.final.seq; renderDetail(run.final); }
-    await refreshAlerts(); drawFeed();
+    const r = await api('/lab/api/probe', { path: $('#p-path').value, ip: $('#p-ip').value, headers: probeHeaders(), sign: $('#p-sign').value || undefined });
+    stageProbe.play(r.event); refreshAlerts();
   } finally { b.disabled = false; }
 });
 
-// ---------- pruébalo tú ----------
-$('#p-go').addEventListener('click', async () => {
-  const headers = { 'user-agent': $('#p-ua').value, accept: '*/*' };
-  if ($('#p-browserhdr').checked) Object.assign(headers, {
-    accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'accept-language': 'es-CL,es;q=0.9',
-    'sec-ch-ua': '"Chromium";v="131"', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-dest': 'document' });
-  const body = { path: $('#p-path').value, ip: $('#p-ip').value, headers, sign: $('#p-sign').value || undefined };
-  const r = await (await fetch('/lab/api/probe', { method: 'POST', body: JSON.stringify(body) })).json();
-  renderDetail(r.event, $('#probe-out')); await refreshAlerts();
-});
-
-// ---------- matriz ----------
+/* ============================ MATRIZ ============================ */
+let matrixRows = null;
 $('#m-go').addEventListener('click', async () => {
   const b = $('#m-go'); b.disabled = true; b.textContent = 'Calculando…';
-  try {
-    const { rows } = await (await fetch('/lab/api/matrix')).json();
-    const ids = Object.keys(SIGNAME);
-    $('#matrix').innerHTML = `<tr><th>Escenario</th>${ids.map((i) => `<th class="c">${SIGNAME[i]}</th>`).join('')}<th>Pts</th><th>Veredicto</th><th>¿Esperado?</th></tr>` +
-      rows.map((r) => `<tr class="${r.limitation ? 'miss' : ''}"><td>${esc(r.title)}</td>${ids.map((i) => {
-        const s = r.signals[i]; return s && s.fired ? `<td class="c yes">✓ <span class="small">${s.weight > 0 ? '+' : ''}${s.weight}</span></td>` : '<td class="c no">·</td>';
-      }).join('')}<td>${r.score}</td><td>${badge(r.verdict)}</td><td>${r.verdict === r.expect ? '✔' : '✘ ' + esc(VERDICT[r.expect])}</td></tr>`).join('');
-  } finally { b.disabled = false; b.textContent = 'Recalcular matriz'; }
+  try { matrixRows = (await api('/lab/api/matrix')).rows; drawMatrix(); } finally { b.disabled = false; b.textContent = 'Recalcular matriz'; }
+});
+function syncMatrixSliders() { $('#m-th-a').value = TH.automated; $('#m-th-s').value = TH.suspicious; $('#m-th-a-o').textContent = TH.automated; $('#m-th-s-o').textContent = TH.suspicious; }
+$('#m-th-a').addEventListener('input', (e) => { TH.automated = Number(e.target.value); syncSliders(); drawMatrix(); });
+$('#m-th-s').addEventListener('input', (e) => { TH.suspicious = Number(e.target.value); syncSliders(); drawMatrix(); });
+$('#m-th-r').addEventListener('click', () => { TH = { automated: 60, suspicious: 30 }; syncSliders(); drawMatrix(); });
+function drawMatrix() {
+  syncMatrixSliders();
+  if (!matrixRows) return;
+  const ids = SIGMETA.map((m) => m.id), rows = matrixRows;
+  const cell = (s) => {
+    if (!s || !s.fired) return '<td class="c" style="color:var(--line)">·</td>';
+    const k = Math.min(1, Math.abs(s.weight) / 40 + .15), col = s.weight < 0 ? '47,194,123' : s.weight > 0 ? '168,118,255' : '76,195,255';
+    return `<td class="c" style="background:rgba(${col},${k.toFixed(2)})">${s.weight ? (s.weight > 0 ? '+' : '') + s.weight : '●'}</td>`;
+  };
+  const catches = ids.map((i) => rows.filter((r) => r.signals[i]?.fired && r.signals[i].weight !== 0 || (r.signals[i]?.fired && r.identity && r.identity !== 'none')).length);
+  let okCount = 0, changed = 0;
+  const body = rows.map((r) => {
+    const v = verdictFor(r.identity ?? 'none', r.score);
+    const ok = v === r.expect; if (ok) okCount++;
+    const chg = v !== r.verdict; if (chg) changed++;
+    return `<tr class="row ${r.limitation ? 'limit' : ''}" data-id="${esc(r.id)}" title="Clic: verlo en el laboratorio"><td>${esc(r.title)}</td>${ids.map((i) => cell(r.signals[i])).join('')}
+      <td class="c"><b>${r.score}</b></td><td><span class="${chg ? 'changed' : ''}">${badge(v)}</span></td><td>${ok ? '✔' : '✘ ' + esc(VERDICT[r.expect])}</td></tr>`;
+  }).join('');
+  $('#matrix').innerHTML = `<thead><tr><th>Escenario</th>${ids.map((i, k) => `<th class="c">${SIGNAME[i]}<div class="colbar"><i style="width:${catches[k] / rows.length * 100}%"></i></div></th>`).join('')}<th class="c">Pts</th><th>Veredicto</th><th>¿Esperado?</th></tr></thead><tbody>${body}</tbody>
+    <tfoot><tr><td>Escenarios donde participa</td>${catches.map((c) => `<td class="c">${c}</td>`).join('')}<td></td><td></td><td></td></tr></tfoot>`;
+  $('#m-sum').innerHTML = `<b>${okCount}/${rows.length}</b> escenarios dan el veredicto esperado con estos umbrales` + (changed ? ` · <span style="color:var(--warn)">${changed} cambian respecto al servidor (resaltados)</span>` : '') + '. Prueba bajar «automatizado» a 40: ¿qué falsos positivos aparecen? Subirlo a 80: ¿a quién deja pasar?';
+}
+$('#matrix').addEventListener('click', async (e) => {
+  const tr = e.target.closest('tr.row'); if (!tr) return; showTab('lab'); await runScenario(tr.dataset.id); $('#stage-lab').scrollIntoView({ block: 'center' });
 });
 
-$('#reset').addEventListener('click', async () => {
-  await fetch('/lab/api/reset', { method: 'POST' }); events = []; selected = null; drawFeed(); refreshAlerts();
-  $('#detail').innerHTML = '<span class="small">Memoria reiniciada.</span>';
+/* ============================ CÓMO FUNCIONA ============================ */
+// 1 · flujo
+const FLOW = [
+  ['📥 Petición', 'Llega una petición HTTP cualquiera: una persona, un bot honesto o un scraper.'],
+  ['🧭 IP confiable', 'Se decide cuál es la IP real. Solo se acepta X-Forwarded-For desde proxies de confianza (si no, cualquiera escribe la IP que quiera).'],
+  ['🔬 8 señales', 'Cada capa mira una cosa distinta y devuelve evidencia con peso. Ninguna decide sola.'],
+  ['⚖️ Motor', 'Junta la evidencia en DOS conclusiones separadas: identidad (¿quién dice ser?) y puntaje 0-100 (¿qué tan automatizado parece?).'],
+  ['🏷️ Veredicto', 'Identidad verificada, suplantada, no verificable, o según el puntaje: automatizado, sospechoso, probable humano.'],
+  ['📬 Respuesta', 'Alerta al dueño (con umbral y enfriamiento), aviso informativo en llms.txt/cabeceras y, si lo activas, bloqueo de suplantaciones.'],
+];
+$('#flow').innerHTML = FLOW.map(([t], i) => `<div class="node" data-i="${i}">${t}</div>${i < FLOW.length - 1 ? '<span class="arrow"></span>' : ''}`).join('');
+function flowSelect(i) { $$('#flow .node').forEach((n) => n.classList.toggle('on', Number(n.dataset.i) === i)); $('#flow-info').innerHTML = `<b>${esc(FLOW[i][0])}</b> — ${esc(FLOW[i][1])}`; }
+$('#flow').addEventListener('click', (e) => { const n = e.target.closest('.node'); if (n) flowSelect(Number(n.dataset.i)); });
+$('#flow-play').addEventListener('click', async () => { for (let i = 0; i < FLOW.length; i++) { flowSelect(i); await sleep(REDUCED ? 0 : 900); } });
+
+// 2 · escalera de identidad
+const LADDER = [
+  ['Sin identidad', 'none', 'El visitante no dice quién es. Solo podemos mirar su comportamiento (puntaje).'],
+  ['Declarada', 'claimed', '«User-Agent: GPTBot». Es solo texto: sirve para permitir o bloquear, pero cualquiera puede escribirlo. Si el operador no publica IPs ni firma, no hay forma de comprobarlo (p. ej. CCBot).'],
+  ['De red', 'network', 'El UA coincide Y la IP está en los rangos que publica el operador (o el DNS inverso confirma, estilo Googlebot). Difícil de falsificar, pero depende de listas que cambian.'],
+  ['Criptográfica', 'cryptographic', 'La petición va FIRMADA (RFC 9421 / Web Bot Auth). Solo quien tiene la clave privada puede producirla. La firma cubre el host y lleva un nonce anti-replay.'],
+];
+$('#ladder').innerHTML = LADDER.map(([t, k], i) => `<button class="rung ${i === 1 ? 'on' : ''}" data-i="${i}"><b>${'▮'.repeat(i + 1)} ${t}</b><span class="small">nivel <code>${k}</code></span></button>`).join('');
+function ladderSelect(i) { $$('#ladder .rung').forEach((r) => r.classList.toggle('on', Number(r.dataset.i) === i)); $('#ladder-info').textContent = LADDER[i][2]; }
+$('#ladder').addEventListener('click', (e) => { const r = e.target.closest('.rung'); if (r) ladderSelect(Number(r.dataset.i)); });
+ladderSelect(1);
+
+// 3 · Web Bot Auth: intentos de engaño
+const WBA_STEPS = ['¿El agente (Signature-Agent) está en la lista de confianza del sitio?', '¿La firma cubre @authority (el host) y signature-agent?', '¿La vigencia es corta y no ha expirado?', '¿La firma Ed25519 coincide con la base reconstruida?', '¿El nonce es nuevo (anti-replay)?'];
+const WBA_CASES = [
+  { n: 'Agente legítimo', fail: -1, hint: 'Todo en regla: la identidad pasa a nivel criptográfico.' },
+  { n: 'Cambia un byte de la firma', fail: 3, hint: 'La firma ya no corresponde al contenido: se rechaza.' },
+  { n: 'Reutiliza una firma hecha para OTRO sitio', fail: 3, hint: 'La base firmada incluye el host; en este sitio la reconstrucción es distinta, así que no verifica.' },
+  { n: 'Firma sin cubrir @authority', fail: 1, hint: 'Matemáticamente válida, pero serviría contra cualquier sitio: se exige cubrir el host.' },
+  { n: 'Firma con vida demasiado larga o expirada', fail: 2, hint: 'Limita el daño si alguien roba una firma.' },
+  { n: 'Repite (replay) una petición ya firmada', fail: 4, hint: 'La primera vez pasa. La segunda trae el mismo nonce y se rechaza.' },
+  { n: 'Atacante declara el agente de otro, firma con SU clave', fail: 0, hint: 'La clave no está en la lista de confianza (que es estática: así no hay SSRF ni descargas de claves).' },
+];
+$('#wba-case').innerHTML = WBA_CASES.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('');
+const drawChecks = (el, steps, failAt, shown) => { el.innerHTML = steps.map((t, i) => `<li class="${i < shown ? 'show ' + (i === failAt ? 'fail' : i < (failAt < 0 ? 99 : failAt) ? 'pass' : '') : ''}"><span class="st">${i < shown ? (i === failAt ? '✘' : (failAt < 0 || i < failAt) ? '✔' : '·') : '○'}</span><span>${esc(t)}</span></li>`).join(''); };
+drawChecks($('#wba-checks'), WBA_STEPS, -1, 0);
+$('#wba-go').addEventListener('click', async () => {
+  const c = WBA_CASES[Number($('#wba-case').value)], w = $('#wba-wire'); $('#wba-go').disabled = true;
+  w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
+  await sleep(REDUCED ? 0 : 1100);
+  const limit = c.fail < 0 ? WBA_STEPS.length : c.fail + 1;
+  for (let i = 1; i <= limit; i++) { drawChecks($('#wba-checks'), WBA_STEPS, c.fail, i); await sleep(REDUCED ? 0 : 450); }
+  $('#wba-hint').innerHTML = (c.fail < 0 ? '✅ <b>Identidad criptográfica verificada.</b> ' : '❌ <b>Rechazada.</b> ') + esc(c.hint);
+  $('#wba-go').disabled = false;
 });
 
-// ---------- arranque ----------
+// 4 · canarios
+const HP = [
+  { n: 'Persona navegando', doc: 'El enlace trampa está oculto (CSS display:none) y marcado con rel=nofollow.\nUna persona no lo ve ni lo puede pulsar.', steps: [['Ve la página normal', 'ok'], ['No hay enlace visible que seguir', 'ok'], ['Ningún canario se activa', 'ok']] },
+  { n: 'Agente que lee llms.txt y sigue enlaces', doc: 'llms.txt contiene un enlace con un NONCE único:\n/__vigia/c/llms/<nonce>.<firma>\nEl servidor recuerda a QUIÉN se lo entregó.', steps: [['Pide /llms.txt y recibe un enlace único', 'ok'], ['Lo sigue: la firma HMAC valida que lo emitimos nosotros', 'warn'], ['El nonce identifica quién lo recibió → prueba de que LEYÓ el contenido', 'warn'], ['Si otra IP lo usa: retransmisión (alguien más lo está reutilizando)', 'warn']] },
+  { n: 'Scraper que ignora robots.txt', doc: 'robots.txt prohíbe /interno/ y el HTML trae un enlace oculto hacia ahí.\nSeguirlo = violar robots.txt a propósito.', steps: [['Descarga el HTML y extrae TODOS los enlaces', 'ok'], ['Sigue el enlace oculto (que robots.txt prohíbe)', 'bad'], ['Severidad ALTO: no es un descuido, es evasión deliberada', 'bad']] },
+  { n: 'Atacante que inventa la URL', doc: 'Fabrica /__vigia/c/hidden/abc.def.\nLa firma HMAC no coincide: no es un canario emitido.', steps: [['Pide una ruta inventada', 'ok'], ['HMAC inválido: no cuenta como canario', 'ok'], ['Evita que alguien dispare falsas alarmas a propósito', 'ok']] },
+];
+$('#hp-case').innerHTML = HP.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('');
+async function drawHp() {
+  const c = HP[Number($('#hp-case').value)]; $('#hp-doc').textContent = c.doc; const el = $('#hp-checks'); const tok = (drawHp.t = (drawHp.t || 0) + 1);
+  el.innerHTML = '';
+  for (let i = 0; i < c.steps.length; i++) {
+    await sleep(REDUCED ? 0 : 350); if (tok !== drawHp.t) return;
+    const [t, k] = c.steps[i]; const li = document.createElement('li');
+    li.className = 'show ' + (k === 'bad' ? 'fail' : k === 'warn' ? '' : 'pass'); li.innerHTML = `<span class="st">${k === 'bad' ? '🚩' : k === 'warn' ? '⚠' : '✔'}</span><span>${esc(t)}</span>`; el.appendChild(li);
+  }
+}
+$('#hp-case').addEventListener('change', drawHp);
+
+// 5 · alertas: umbral + enfriamiento (misma lógica que src/alerts/alerter.ts, a escala de segundos)
+const AL = { t: 0, last: null, items: [] };
+const alDecide = (sev) => {
+  const min = Number($('#al-min').value), cd = Number($('#al-cd').value);
+  if (sev < min) return ['low', 'bajo el umbral: no se avisa'];
+  if (AL.last && AL.t - AL.last.t < cd && sev <= AL.last.sev) return ['sup', `suprimida: hace ${(AL.t - AL.last.t)} s ya se avisó (enfriamiento ${cd} s)`];
+  const esc_ = AL.last && AL.t - AL.last.t < cd && sev > AL.last.sev;
+  AL.last = { t: AL.t, sev }; return ['sent', esc_ ? 'enviada: la severidad SUBIÓ, se avisa aunque haya enfriamiento' : 'enviada al dueño'];
+};
+function drawAl() {
+  const W = Math.max(14, AL.t + 2), pct = (t) => (t / W * 96 + 2);
+  const cd = Number($('#al-cd').value), sent = AL.items.filter((i) => i.kind === 'sent');
+  $('#al-tl').innerHTML = '<div class="axis"></div>' + sent.map((s) => `<div class="cd" style="left:${pct(s.t)}%;width:${cd / W * 96}%">enfriamiento</div>`).join('') +
+    AL.items.map((i) => `<div class="dot ${i.kind}" style="left:${pct(i.t)}%;top:${i.kind === 'sent' ? 44 : 44}px" title="${esc(i.msg)}">${['', 'i', '!', '‼'][i.sev]}</div>`).join('') +
+    Array.from({ length: Math.floor(W) + 1 }, (_, k) => `<div class="tick" style="left:${pct(k)}%">${k}s</div>`).join('') +
+    `<div class="tick" style="left:${pct(AL.t)}%;top:78px;color:var(--accent);font-weight:700">▲ ahora</div>`;
+  $('#al-log').innerHTML = AL.items.slice(-4).reverse().map((i) => `t=${i.t}s · ${['', 'info', 'aviso', 'ALTO'][i.sev]} → ${esc(i.msg)}`).join('<br>') || 'Emite eventos y avanza el reloj: verás cuándo se avisa y cuándo se calla.';
+}
+$$('[data-al]').forEach((b) => b.addEventListener('click', () => { const sev = Number(b.dataset.al), [kind, msg] = alDecide(sev); AL.items.push({ t: AL.t, sev, kind, msg }); drawAl(); }));
+$$('[data-adv]').forEach((b) => b.addEventListener('click', () => { AL.t += Number(b.dataset.adv); drawAl(); }));
+$('#al-reset').addEventListener('click', () => { AL.t = 0; AL.last = null; AL.items = []; drawAl(); });
+$('#al-cd').addEventListener('input', () => { $('#al-cd-o').textContent = $('#al-cd').value + ' s'; drawAl(); });
+$('#al-min').addEventListener('change', drawAl);
+
+
+// 7 · material de estudio
+const REPOS = [
+  { c: 'ident', n: 'ai-robots-txt/ai.robots.txt', u: 'https://github.com/ai-robots-txt/ai.robots.txt', d: 'Lista abierta de rastreadores de IA; genera robots.txt y configs para nginx, Caddy y HAProxy.' },
+  { c: 'ident', n: 'arcjet/well-known-bots', u: 'https://github.com/arcjet/well-known-bots', d: 'JSON con patrones de UA y método de verificación por bot (DNS, CIDR, IP, Web Bot Auth).' },
+  { c: 'ident', n: 'monperrus/crawler-user-agents', u: 'https://github.com/monperrus/crawler-user-agents', d: 'Lista histórica de patrones de User-Agent de bots (npm, Go, PyPI).' },
+  { c: 'ident', n: 'tn3w/is-crawler', u: 'https://github.com/tn3w/is-crawler', d: 'Python: UA + DNS inverso confirmado (FCrDNS) + rangos de IP sin conexión.' },
+  { c: 'ident', n: 'cnlangzi/knownbots', u: 'https://github.com/cnlangzi/knownbots', d: 'Go: valida UA con rDNS o rangos oficiales, con actualización automática.' },
+  { c: 'ident', n: 'JohnPaton/bottica', u: 'https://github.com/JohnPaton/bottica', d: 'Verificación de tráfico de bots y crawlers.' },
+  { c: 'ident', n: 'ipanalytics/crawlerscope', u: 'https://github.com/ipanalytics/crawlerscope', d: 'Datos y panel de IP de crawlers de búsqueda, IA y fetchers de usuario (proyecto joven).' },
+  { c: 'crypto', n: 'cloudflare/web-bot-auth', u: 'https://github.com/cloudflare/web-bot-auth', d: 'Referencia de Web Bot Auth: firmas RFC 9421, huellas JWK y validación de directorios (TS y Rust).' },
+  { c: 'crypto', n: 'thibmeu/http-message-signatures-directory', u: 'https://github.com/thibmeu/http-message-signatures-directory', d: 'Fuente de los borradores del IETF sobre firmas HTTP para bots.' },
+  { c: 'behav', n: 'fingerprintjs/BotD', u: 'https://github.com/fingerprintjs/BotD', d: 'Detecta automatización en el navegador (Selenium, Puppeteer, Playwright, headless).' },
+  { c: 'behav', n: 'antoinevastel/fpscanner', u: 'https://github.com/antoinevastel/fpscanner', d: 'Huella de navegador y detección de bots con validaciones cruzadas.' },
+  { c: 'behav', n: 'okasi/bot-signal', u: 'https://github.com/okasi/bot-signal', d: 'Detección por capas (navegador, comportamiento, IP) en TypeScript.' },
+  { c: 'active', n: 'TecharoHQ/anubis', u: 'https://github.com/TecharoHQ/anubis', d: 'Proof-of-work en un proxy inverso. Hay informes de bots que lo superan.' },
+  { c: 'active', n: 'CTAG07/Sarracenia', u: 'https://github.com/CTAG07/Sarracenia', d: 'Tarpit anti-scrapers en Go, inspirado en Nepenthes.' },
+  { c: 'active', n: 'Nepenthes (fuera de GitHub)', u: 'https://zadzmo.org/code/nepenthes/', d: 'Laberinto infinito de páginas para crawlers. Su autor lo describe como agresivo.' },
+  { c: 'active', n: 'iocaine (fuera de GitHub)', u: 'https://git.madhouse-project.org/iocaine/iocaine', d: 'Generador de basura servido por el proxy solo a crawlers no deseados.' },
+];
+const REPO_CATS = { all: 'Todos', ident: '🪪 Verificar identidad', crypto: '🔏 Firmas', behav: '🧪 Navegador y comportamiento', active: '🪤 Defensa activa' };
+let repoCat = 'all';
+function drawRepos() {
+  $('#repo-filters').innerHTML = Object.entries(REPO_CATS).map(([k, v]) => `<button class="sm ${repoCat === k ? 'primary' : ''}" data-rc="${k}">${v}</button>`).join('');
+  $('#repos').innerHTML = REPOS.filter((r) => repoCat === 'all' || r.c === repoCat).map((r) =>
+    `<a class="card" style="text-decoration:none;color:inherit;display:block" href="${r.u}" target="_blank" rel="noopener noreferrer"><h3>${esc(r.n)} ↗</h3><div class="small">${esc(REPO_CATS[r.c])}</div><p style="margin:6px 0 0">${esc(r.d)}</p></a>`).join('');
+}
+$('#repo-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-rc]'); if (b) { repoCat = b.dataset.rc; drawRepos(); } });
+
+/* ============================ ARRANQUE ============================ */
 (async () => {
-  const st = await (await fetch('/lab/api/state')).json();
+  stageLab = new Stage($('#stage-lab'), $('#detail-lab'));
+  stageProbe = new Stage($('#stage-probe'), $('#detail-probe'));
+  const st = await api('/lab/api/state');
+  if (st.thresholds) { TH = { ...st.thresholds }; syncSliders(); }
   for (const s of st.scenarios) scenarios[s.id] = s;
-  drawScenarios();
-  st.events.forEach((e) => addEvent(e, false)); drawFeed(); refreshAlerts();
+  drawFilters(); drawScenarios(); previewReq(); flowSelect(0); drawHp(); drawAl(); drawRepos();
+  st.events.forEach((e) => addEvent(e, false)); drawFeed(); refreshAlerts(); updateChips();
   $('#ranges').innerHTML = '<b>Rangos de IP cargados:</b> ' + (st.ranges.length ? st.ranges.map((r) => `${esc(r.key)} (${r.count}${r.fixture ? ', fixture' : ''})`).join(' · ') : 'ninguno') +
-    `<br><b>Agentes firmantes de confianza:</b> ${st.agents.map(esc).join(', ') || 'ninguno'}`;
+    ` · <b>Agentes firmantes de confianza:</b> ${st.agents.map(esc).join(', ') || 'ninguno'}`;
+  const last = st.events.filter((e) => !e.assessment.request.path.startsWith('/__vigia/')).pop();
+  if (last) stageLab.play(last, { instant: true });
   const es = new EventSource('/lab/events');
   es.onmessage = (m) => addEvent(JSON.parse(m.data));
 })();
