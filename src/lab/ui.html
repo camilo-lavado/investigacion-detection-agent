@@ -1,252 +1,336 @@
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vigía · Laboratorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-/* ======================= TEMA ======================= */
+/* =====================================================================
+   ESTILO «CUADERNO A MANO» (sketch-note) — ver docs/decisiones/ADR-009.
+   Papel #F4F1EA · tinta azul #0E2A5C · lápiz rojo #D12828 (acento) · resaltador #FFFFA5.
+   Sin negro puro, sin emojis, solo tema claro. Se anima solo transform/opacity cuando se puede.
+   ===================================================================== */
 :root{
-  --bg:#0a0f1d;--bg2:#0e1527;--panel:#131c33;--panel2:#1a2542;--line:#27345a;--ink:#e8edf9;--mute:#8e9cbc;
-  --accent:#5b8cff;--ok:#2fc27b;--warn:#f2a93b;--high:#ff5d5d;--info:#4cc3ff;--purple:#a876ff;--human:#8e9cbc;
-  --glow:0 0 0 1px rgba(91,140,255,.35),0 0 24px rgba(91,140,255,.25);
-  --radius:14px;
-}
-[data-theme=light]{
-  --bg:#f3f5fa;--bg2:#e9edf6;--panel:#ffffff;--panel2:#f1f4fb;--line:#d6dcea;--ink:#18213a;--mute:#5a6684;
-  --accent:#2f66ff;--ok:#16905a;--warn:#b86d00;--high:#c8312f;--info:#0a76b8;--purple:#7a3ff0;--human:#5a6684;
-  --glow:0 0 0 1px rgba(47,102,255,.35),0 6px 22px rgba(47,102,255,.18);
+  --bg:#F4F1EA;--bg2:#ECE7DA;--panel:#FBF9F4;--panel2:#F6F3EA;--line:#cfc9b8;--pen:#333333;
+  --ink:#0E2A5C;--mute:#4f5566;--accent:#D12828;--hl:#FFFFA5;--blue:#2a3fb0;
+  --ok:#2e7d4f;--warn:#8a6d00;--high:#D12828;--info:#2a3fb0;--purple:#2a3fb0;--human:#8b8677;--mid:#d1ad3a;
+  --font:"Patrick Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --radius:10px 6px 12px 7px / 7px 12px 6px 10px;
+  --shadow:0 2px 12px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 20% -10%,rgba(91,140,255,.12),transparent),var(--bg);color:var(--ink);min-height:100vh}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 12px;transition:.15s}
-button:hover{border-color:var(--accent);transform:translateY(-1px)}
-button:disabled{opacity:.5;cursor:wait;transform:none}
-button.primary{background:linear-gradient(135deg,var(--accent),#7b5bff);border-color:transparent;color:#fff;font-weight:600}
-button.ghost{background:transparent}
-button.sm{padding:3px 9px;font-size:12px;border-radius:8px}
-input,select{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
+body{margin:0;font:17px/1.55 var(--font);color:var(--ink);min-height:100dvh;
+  background:linear-gradient(rgba(14,42,92,.09) 1px,transparent 1px) 0 0/100% 1.6em,var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:500;letter-spacing:.01em;color:var(--ink);cursor:pointer;border:1px solid var(--pen);background:var(--panel);border-radius:8px;padding:6px 12px;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+button:active{transform:translateY(1px);box-shadow:none}
+button:disabled{opacity:.5;cursor:wait;transform:none;box-shadow:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+button.ghost{background:transparent;border:1.5px solid var(--line)}
+button.sm{padding:2px 9px;font-size:15px;border-radius:7px}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--pen);border-radius:8px;padding:6px 9px;width:100%}
 input[type=range]{padding:0;accent-color:var(--accent)}
 input[type=checkbox]{width:auto;accent-color:var(--accent)}
-label{display:block;margin:10px 0 3px;font-weight:600;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-code{background:var(--bg2);padding:1px 6px;border-radius:6px;font-size:12px}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
-.small{font-size:12px;color:var(--mute)}
-h2{margin:0 0 10px;font-size:17px}
-h3{margin:0 0 6px;font-size:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+label{display:block;margin:12px 0 3px;font-weight:500;font-size:15px;color:var(--pen);letter-spacing:.02em}
+label.toggle{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:15px}
+code{font-family:var(--mono);background:var(--hl);padding:0 5px;border-radius:4px;font-size:13px;color:var(--ink)}
+.mono{font-family:var(--mono);font-size:13px;word-break:break-all}
+.small{font-size:15px;color:var(--mute)}
+h2{margin:0 0 8px;font-size:1.5rem;line-height:1.2}
+h2.mk,.sec>summary h2{display:inline;background:linear-gradient(transparent 62%,var(--hl) 62%)}
+h3{margin:0 0 6px;font-size:1.15rem}
+ul{padding-left:1.2em;margin:6px 0}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:url(#wobble)}
+i[data-ic]{font-style:normal;display:inline-block}
 
-/* ======================= CABECERA ======================= */
-header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(10,15,29,.55);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
-[data-theme=light] header{background:rgba(243,245,250,.8)}
-.logo{font-size:20px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
-.logo i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--purple));font-style:normal;animation:pulse 3s infinite}
-header p{margin:0;color:var(--mute);flex:1;min-width:220px;font-size:13px}
+/* —— trazo doble a lápiz: borde recto tenue + segundo trazo ladeado —— */
+.pane,.card,.scn,.st-req,.grp,.st-out,.detailpane,.learn,.note,.tile,.node,.rung,.guide,.idea,.predict,.http,.tl{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow)}
+.pane::before,.card::before,.scn::before,.st-req::before,.grp::before,.st-out::before,.detailpane::before,.learn::before,.note::before,.tile::before,.node::before,.rung::before,.guide::before,.idea::before,.predict::before,.http::before,.tl::before{
+  content:"";position:absolute;inset:0;border:1px solid var(--ink);border-radius:var(--radius);opacity:.55;transform:rotate(.25deg);pointer-events:none;filter:url(#wobble)}
+.tile::before,.node::before,.rung::before{opacity:.4}
+
+/* —— cabecera —— */
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--pen);background:var(--panel);position:sticky;top:0;z-index:100}
+.logo{font-size:2rem;font-weight:700;display:flex;align-items:baseline;gap:8px;line-height:1}
+.logo [data-ic]{color:var(--accent);font-size:1.5rem}
+.logo small{font-size:1rem;color:var(--mute);font-weight:400}
+header p{margin:0;color:var(--ink);flex:1;min-width:240px;max-width:72ch}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--mute)}
+.chip{border:1px dashed var(--pen);border-radius:999px;padding:0 11px;font-size:15px;color:var(--mute)}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
-nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
-nav button{border:0;border-radius:10px 10px 0 0;background:transparent;padding:9px 14px;color:var(--mute)}
-nav button.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--accent)}
-main{padding:0 22px 40px;max-width:1600px;margin:auto}
-.tab{display:none;animation:fadeIn .3s}.tab.on{display:block}
-.pane{background:var(--panel);border:1px solid var(--line);border-radius:0 var(--radius) var(--radius) var(--radius);padding:16px}
-.layout{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:16px}
+nav{display:flex;gap:6px;padding:14px 22px 0;flex-wrap:wrap;max-width:1280px;margin:auto}
+nav button{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;padding:6px 16px;color:var(--mute);font-size:18px;box-shadow:none}
+nav button.on{background:var(--panel);border-color:var(--pen);color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--accent)}
+main{padding:0 22px 48px;max-width:1280px;margin:auto}
+.tab{display:none}.tab.on{display:block;animation:fadeIn .42s ease-out}
+.pane{padding:20px 20px 22px;border-radius:0 12px 12px 12px}
+.layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:22px;margin-top:16px}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
 
-/* ======================= VEREDICTOS ======================= */
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
-.v-verified-agent{background:var(--ok)}.v-spoofed-agent{background:var(--high)}.v-unverified-agent{background:var(--warn)}
-.v-likely-automated{background:var(--purple)}.v-suspicious{background:var(--info)}.v-likely-human{background:var(--human)}
+/* —— 3 ideas centrales (organizador previo) —— */
+.ideas{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:16px}
+@media(max-width:800px){.ideas{grid-template-columns:1fr}}
+.idea{padding:10px 14px;background:var(--panel2)}
+.idea b{display:block;font-size:1.1rem}
+.idea:nth-child(1){transform:rotate(-.5deg)}.idea:nth-child(2){transform:rotate(.4deg)}.idea:nth-child(3){transform:rotate(-.3deg)}
+.idea .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border:1.5px solid var(--accent);border-radius:50%;color:var(--accent);font-weight:700;margin-right:6px}
+
+/* —— veredictos (forma + texto, no solo color) —— */
+.badge{display:inline-block;padding:0 11px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;border:1.5px solid transparent;color:#fff}
+.v-verified-agent{background:var(--ok)}
+.v-spoofed-agent{background:var(--accent)}
+.v-unverified-agent{background:transparent;color:var(--blue);border:1.5px dashed var(--blue)}
+.v-likely-automated{background:var(--blue)}
+.v-suspicious{background:var(--hl);color:var(--ink);border-color:var(--ink)}
+.v-likely-human{background:transparent;color:var(--pen);border-color:var(--pen)}
 .s-high{color:var(--high);font-weight:700}.s-warn{color:var(--warn);font-weight:700}.s-info{color:var(--info)}.s-none{color:var(--mute)}
 
-/* ======================= ESCENARIOS ======================= */
-.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.filters button{padding:3px 10px;font-size:12px;border-radius:999px}
-.filters button.on{border-color:var(--accent);background:rgba(91,140,255,.18)}
-.scn{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px;background:var(--panel2);transition:.2s;position:relative;overflow:hidden}
-.scn:hover{border-color:var(--accent)}
-.scn.running{box-shadow:var(--glow)}
-.scn.running::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(91,140,255,.25),transparent);animation:sweep 1s infinite}
-.scn h3{display:flex;justify-content:space-between;gap:8px}
-.scn p{margin:0 0 8px;color:var(--mute);font-size:13px}
+/* —— ruta guiada —— */
+.guide{padding:14px 14px 12px;margin-bottom:18px;background:var(--panel2);transform:rotate(-.25deg)}
+.guide::after{content:"";position:absolute;top:-11px;left:42%;width:78px;height:20px;background:rgba(255,255,165,.85);border:1px solid rgba(51,51,51,.12);transform:rotate(-3deg)}
+.guide h2{font-size:1.3rem}
+.gstep{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--line)}
+.gstep:last-of-type{border-bottom:0}
+.gstep .dot{width:26px;height:26px;border:1.5px solid var(--pen);border-radius:50%;display:grid;place-items:center;font-weight:700}
+.gstep.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.gstep.next .dot{border-color:var(--accent);color:var(--accent)}
+.gstep.next{background:linear-gradient(90deg,rgba(255,255,165,.55),transparent)}
+.gstep b{display:block;line-height:1.2}
+.gbar{height:6px;border-radius:3px;background:var(--bg2);margin:8px 0 2px;overflow:hidden}
+.gbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+/* —— escenarios por nivel —— */
+details>summary{cursor:pointer;list-style:none;font-weight:700}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";display:inline-block;width:.55em;height:.55em;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg);margin-right:.6em;transition:transform .2s}
+details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+.lvl{margin:10px 0}
+.lvl>summary{font-size:1.15rem;padding:4px 0}
+.lvl .hint{font-weight:400;color:var(--mute);font-size:15px;display:block;margin-left:1.15em}
+.scn{padding:10px 12px;margin:10px 0;overflow:hidden;transition:transform .2s}
+.scn:nth-child(odd){transform:rotate(-.15deg)}.scn:nth-child(even){transform:rotate(.15deg)}
+.scn:hover{transform:translateY(-1px)}
+.scn.running{outline:2px solid var(--accent)}
+.scn.running::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,165,.8),transparent);animation:sweep 1s infinite;pointer-events:none}
+.scn h3{display:flex;justify-content:space-between;gap:8px;line-height:1.2}
+.scn p{margin:0 0 8px;color:var(--mute);font-size:16px}
 .scn .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .steps{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
-.step{font-size:11px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;animation:pop .3s both}
+.step{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:0 6px;animation:pop .3s both;background:var(--panel2)}
 .step.bad{border-color:var(--high);color:var(--high)}
-.result{font-size:12px;font-weight:700}.result.ok{color:var(--ok)}.result.no{color:var(--high)}
+.result{font-size:15px;font-weight:700;white-space:nowrap}.result.ok{color:var(--ok)}.result.no{color:var(--high)}
+.predict{padding:10px;margin:8px 0;background:var(--hl);animation:fadeIn .3s}
+.predict .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.predict button{text-align:left;line-height:1.2;padding:5px 8px;background:var(--panel)}
+.feedback{margin-top:8px;padding:5px 9px;border-left:3px solid var(--ok);background:var(--panel2);font-size:16px}
+.feedback.no{border-left-color:var(--accent)}
 .progress{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden;margin:8px 0;display:none}
-.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--purple));transition:width .3s}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 
-/* ======================= ESCENARIO (STAGE) ======================= */
-.stage{display:grid;grid-template-columns:210px 1fr 270px;gap:14px;align-items:stretch}
+/* —— escenario: petición → capas → conclusión —— */
+.stage{display:grid;grid-template-columns:200px 1fr 290px;gap:16px;align-items:stretch}
 @media(max-width:1180px){.stage{grid-template-columns:1fr}}
-.st-req{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
-.st-req h5,.st-out h5,.grp-t{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
-.st-req .packet{position:absolute;right:-8px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);opacity:0}
+.st-req,.st-out,.grp{padding:12px;background:var(--panel2)}
+.st-req h5,.st-out h5,.grp-t{margin:0 0 6px;font-size:15px;font-weight:700;color:var(--pen);letter-spacing:.02em}
+.st-req .packet{position:absolute;right:-9px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);opacity:0}
 .stage.running .packet{animation:packet 1.2s infinite}
-.st-req .big{font-size:15px;font-weight:700;margin-bottom:4px}
-.groups{display:grid;gap:12px;position:relative}
-.grp{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 9px;text-align:left;min-height:84px;display:block;width:100%;transition:.25s}
-.tile .ic{font-size:18px}
-.tile .nm{font-weight:700;font-size:13px;padding-right:34px}
-.tile .tx{font-size:11px;color:var(--mute);line-height:1.3;display:block;margin-top:2px;max-height:2.6em;overflow:hidden}
-.tile .w{position:absolute;top:6px;right:8px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
-.tile.scan{border-color:var(--accent);box-shadow:var(--glow);animation:pulse .5s}
-.tile.hit{border-color:var(--purple);background:linear-gradient(160deg,rgba(168,118,255,.22),var(--bg2))}.tile.hit .w{color:var(--purple)}
-.tile.good{border-color:var(--ok);background:linear-gradient(160deg,rgba(47,194,123,.2),var(--bg2))}.tile.good .w{color:var(--ok)}
-.tile.id{border-color:var(--info);background:linear-gradient(160deg,rgba(76,195,255,.2),var(--bg2))}.tile.id .w{color:var(--info)}
-.tile.quiet{opacity:.65}
-.tile.sel{outline:2px solid var(--accent);outline-offset:1px}
-.tile.muted{opacity:.35;filter:grayscale(1)}.tile.muted .nm{text-decoration:line-through}
-.tile .mute-btn{position:absolute;bottom:5px;right:6px;font-size:11px;padding:0 5px;border-radius:6px;background:transparent;opacity:.0}
-.tile:hover .mute-btn,.tile.muted .mute-btn{opacity:1}
-.tile .pop{position:absolute;top:-6px;right:10px;font-weight:800;animation:rise .9s forwards;pointer-events:none}
-.st-out{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.st-req .big{font-size:1.15rem;font-weight:700;margin-bottom:4px;line-height:1.2}
+.groups{display:grid;gap:14px;position:relative;align-content:start}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{text-align:left;padding:7px 9px;min-height:62px;display:block;width:100%;transition:transform .2s,opacity .25s;background:var(--panel);box-shadow:none}
+.tile .ic{font-size:1.2rem;color:var(--ink)}
+.tile .nm{font-weight:700;padding-right:34px;line-height:1.1}
+.tile .tx{display:none;font-size:14px;color:var(--mute);line-height:1.25;margin-top:3px}
+.tile.sel .tx{display:block}
+.tile .w{position:absolute;top:5px;right:9px;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.tile.scan{outline:2px solid var(--accent);animation:pulse .5s}
+.tile.hit{background:rgba(42,63,176,.1)}.tile.hit .w{color:var(--blue)}
+.tile.good{background:rgba(46,125,79,.12)}.tile.good .w{color:var(--ok)}
+.tile.id{background:var(--hl)}.tile.id .w{color:var(--ink)}
+.tile.quiet{opacity:.7}
+.tile.sel{outline:2px solid var(--accent);outline-offset:2px}
+.tile.muted{opacity:.4}.tile.muted .nm{text-decoration:line-through}
+.tile .mute-btn{position:absolute;bottom:3px;right:5px;padding:0 4px;opacity:0;line-height:1;font-size:14px}
+.tile:hover .mute-btn,.tile.muted .mute-btn,.tile.sel .mute-btn{opacity:1}
+.tile .pop{position:absolute;top:-6px;right:10px;font-weight:700;animation:rise .9s forwards;pointer-events:none}
+.st-out{display:flex;flex-direction:column;gap:8px}
+.plain{font-size:1.15rem;line-height:1.3;min-height:3.4em;background:linear-gradient(transparent 55%,rgba(255,255,165,.7) 55%);padding:0 2px}
 .gauge{width:100%;max-width:250px;margin:0 auto;display:block}
 .gauge .needle{transform-origin:100px 100px;transition:transform .7s cubic-bezier(.2,1.3,.3,1)}
-.gauge .zone{transition:stroke-dasharray .3s,stroke-dashoffset .3s}
 .scorebig{text-align:center;margin-top:-26px}
-.scorebig b{font-size:30px;font-variant-numeric:tabular-nums}
+.scorebig b{font-size:2rem;font-variant-numeric:tabular-nums}
 .scorebig span{color:var(--mute)}
 .verdict{text-align:center;min-height:30px}
-.verdict .badge{font-size:14px;padding:4px 14px;animation:stamp .45s both}
-.whatif{font-size:12px;color:var(--warn);text-align:center;min-height:16px}
-.sliders{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;font-size:11px;color:var(--mute)}
+.verdict .badge{font-size:1.1rem;padding:2px 14px;animation:stamp .45s both}
+.whatif{font-size:15px;color:var(--warn);text-align:center;min-height:18px}
+.adv summary{font-weight:500;font-size:15px;color:var(--mute)}
+.sliders{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;font-size:14px;color:var(--mute);margin-top:6px}
 .sliders output{font-variant-numeric:tabular-nums;color:var(--ink)}
-.alertbox{border:1px dashed var(--line);border-radius:10px;padding:8px;font-size:12px;display:flex;gap:8px;align-items:center}
-.alertbox .env{font-size:22px}
-.alertbox.sent .env{animation:fly 1s infinite alternate}
-.detailpane{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px}
-.learn,.note{border-radius:10px;padding:8px 11px;margin:8px 0;font-size:13px}
-.learn{background:rgba(76,195,255,.1);border:1px solid rgba(76,195,255,.4)}
-.note{background:rgba(242,169,59,.1);border:1px solid rgba(242,169,59,.45)}
-.kv{margin:5px 0}.kv .k{font-weight:700;color:var(--mute);margin-right:4px}
+.alertbox{border:1.5px dashed var(--pen);border-radius:8px;padding:8px;font-size:15px;display:flex;gap:8px;align-items:center;line-height:1.25}
+.alertbox .env{font-size:1.6rem;flex:none}
+.alertbox.sent{border-style:solid;border-color:var(--accent);background:var(--hl)}
+.alertbox.sent .env{animation:fly 1s infinite alternate;color:var(--accent)}
+.detailpane{margin-top:16px;padding:12px 14px;min-height:90px;background:var(--panel2)}
+.learn,.note{padding:7px 11px;margin:8px 0;font-size:16px}
+.learn{background:rgba(42,63,176,.07)}
+.note{background:var(--hl)}
+.kv{margin:5px 0}.kv .k{font-weight:700;color:var(--accent);margin-right:4px}
+.stepbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* ======================= TABLAS / BANDEJA ======================= */
-table{border-collapse:collapse;width:100%}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700;position:sticky;top:0;background:var(--panel)}
-tr.ev{cursor:pointer}tr.ev:hover{background:var(--panel2)}tr.ev.sel{background:rgba(91,140,255,.18)}
+/* —— tablas / bandeja —— */
+.card{padding:12px 14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--pen);font-weight:700;position:sticky;top:0;background:var(--panel)}
+tr.ev{cursor:pointer}tr.ev:hover{background:var(--panel2)}tr.ev.sel{background:var(--hl)}
 tr.new{animation:flash 1.2s}
-.alert{white-space:pre-wrap;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:7px 10px;margin:6px 0;background:var(--panel2);font-size:12px;animation:slide .35s}
+.alert{white-space:pre-wrap;border:1px solid var(--line);border-left:5px solid var(--mid);border-radius:6px;padding:7px 10px;margin:8px 0;background:var(--panel);font-size:15px;animation:slide .35s;box-shadow:var(--shadow)}
 .alert.high{border-left-color:var(--high)}.alert.info{border-left-color:var(--info)}
+.more{margin-top:14px}
+.more>summary{font-size:1.1rem}
 
-/* ======================= MATRIZ ======================= */
-.heat td.c{text-align:center;font-size:12px;font-variant-numeric:tabular-nums;border-radius:4px;transition:.15s}
+/* —— matriz —— */
+.heat td.c{text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 .heat td.c:hover{outline:2px solid var(--accent)}
 .heat tr.row{cursor:pointer}.heat tr.row:hover td:first-child{color:var(--accent)}
-.heat tr.limit td:first-child{border-left:3px solid var(--high)}
+.heat tr.limit td:first-child{border-left:4px solid var(--accent)}
 .heat tfoot td{font-weight:700;color:var(--mute);border-bottom:0}
-.colbar{height:5px;background:var(--bg2);border-radius:3px;margin-top:3px}.colbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.changed{outline:2px solid var(--warn);border-radius:6px}
+.colbar{height:5px;background:var(--bg2);border-radius:3px;margin-top:3px}.colbar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.changed{outline:2px solid var(--accent);border-radius:6px}
 
-/* ======================= COMO FUNCIONA ======================= */
-.sec{margin-bottom:22px}
-.sec>h2{display:flex;align-items:center;gap:8px}
-.sec>h2 em{font-style:normal;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px}
+/* —— cómo funciona —— */
+.sec{margin-bottom:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.sec>summary{padding:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec>summary em{font-style:normal;border:1.5px solid var(--accent);color:var(--accent);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;font-size:16px}
+.sec>summary h2{margin:0}
+.sec .body{padding:6px 0 4px 6px}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.node{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600;font-size:13px;transition:.25s;text-align:center}
-.node small{display:block;color:var(--mute);font-weight:400}
-.node.on{border-color:var(--accent);box-shadow:var(--glow);transform:translateY(-3px)}
-.arrow{color:var(--mute);position:relative;width:26px;height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 8px);background-size:16px 2px;animation:dash 1s linear infinite}
-.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--mute);border-right:0}
-.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+.node{padding:7px 11px;font-weight:700;transition:transform .2s;text-align:center;cursor:pointer;background:var(--panel)}
+.node.on{outline:2px solid var(--accent);outline-offset:2px;transform:translateY(-3px);background:var(--hl)}
+.arrow{position:relative;width:28px;height:0;border-top:2px dashed var(--ink)}
+.arrow::after{content:"";position:absolute;right:-2px;top:-7px;border:6px solid transparent;border-left:8px solid var(--ink);border-right:0}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
 @media(max-width:800px){.ladder{grid-template-columns:1fr 1fr}}
-.rung{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;transition:.25s;text-align:left}
+.rung{padding:10px;cursor:pointer;transition:transform .2s;text-align:left;background:var(--panel)}
 .rung:nth-child(1){min-height:90px}.rung:nth-child(2){min-height:120px}.rung:nth-child(3){min-height:150px}.rung:nth-child(4){min-height:180px}
-.rung.on{border-color:var(--accent);box-shadow:var(--glow)}
+.rung.on{outline:2px solid var(--accent);outline-offset:2px;background:var(--hl)}
 .rung b{display:block;margin-bottom:3px}
 .checks{list-style:none;margin:8px 0;padding:0}
-.checks li{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);opacity:.35;transition:.3s}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);opacity:.4;transition:opacity .3s}
 .checks li.show{opacity:1}
-.checks li .st{width:22px;text-align:center;font-weight:800}
+.checks li .st{width:22px;text-align:center;font-weight:700;flex:none}
 .checks li.pass{border-color:var(--ok)}.checks li.pass .st{color:var(--ok)}
-.checks li.fail{border-color:var(--high);background:rgba(255,93,93,.1)}.checks li.fail .st{color:var(--high)}
-.wire{height:46px;position:relative;margin:6px 0 2px}
-.wire .a,.wire .b{position:absolute;top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-weight:700}
+.checks li.fail{border-color:var(--high);background:rgba(209,40,40,.07)}.checks li.fail .st{color:var(--high)}
+.wire{height:48px;position:relative;margin:8px 0 2px}
+.wire .a,.wire .b{position:absolute;top:6px;background:var(--panel);border:1px solid var(--pen);border-radius:8px;padding:2px 10px;font-weight:700}
 .wire .a{left:0}.wire .b{right:0}
-.wire .line{position:absolute;left:96px;right:96px;top:22px;height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 6px,transparent 6px 12px)}
-.wire .msg{position:absolute;top:15px;left:96px;width:16px;height:16px;border-radius:5px;background:var(--accent);box-shadow:0 0 12px var(--accent);opacity:0}
+.wire .line{position:absolute;left:110px;right:92px;top:23px;height:0;border-top:2px dashed var(--ink)}
+.wire .msg{position:absolute;top:15px;left:110px;width:16px;height:16px;border-radius:4px;background:var(--accent);opacity:0}
 .wire.go .msg{animation:travel 1.1s forwards}
-.tl{position:relative;height:110px;margin:10px 0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.tl .axis{position:absolute;left:0;right:0;top:55px;height:2px;background:var(--line)}
-.tl .dot{position:absolute;top:44px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;transform:translateX(-50%);animation:pop .3s both;color:#fff}
-.tl .dot.sent{background:var(--ok)}.tl .dot.sup{background:transparent;border:2px dashed var(--mute);color:var(--mute)}.tl .dot.low{background:var(--bg);border:2px solid var(--line);color:var(--mute)}
-.tl .cd{position:absolute;top:8px;height:24px;background:rgba(242,169,59,.18);border:1px dashed var(--warn);border-radius:6px;font-size:11px;color:var(--warn);padding:2px 6px;overflow:hidden;white-space:nowrap}
-.tl .tick{position:absolute;bottom:4px;font-size:10px;color:var(--mute);transform:translateX(-50%)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tl{height:112px;margin:10px 0;overflow:hidden;background:var(--panel2)}
+.tl .axis{position:absolute;left:0;right:0;top:55px;height:0;border-top:2px solid var(--line)}
+.tl .dot{position:absolute;top:44px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;transform:translateX(-50%);animation:pop .3s both;color:#fff}
+.tl .dot.sent{background:var(--ok)}.tl .dot.sup{background:transparent;border:2px dashed var(--mute);color:var(--mute)}.tl .dot.low{background:var(--panel);border:2px solid var(--line);color:var(--mute)}
+.tl .cd{position:absolute;top:8px;height:26px;background:var(--hl);border:1px dashed var(--pen);border-radius:6px;font-size:14px;color:var(--ink);padding:0 6px;overflow:hidden;white-space:nowrap}
+.tl .tick{position:absolute;bottom:4px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:900px){.cols{grid-template-columns:1fr}}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.http{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap}
-.cz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.http{padding:10px;white-space:pre-wrap;background:var(--panel2)}
+.cz{display:grid;grid-template-columns:1.3fr 1fr 1.1fr;gap:16px}
 @media(max-width:800px){.cz{grid-template-columns:1fr}}
 
-/* ======================= ANIMACIONES ======================= */
+/* —— glosario al pasar el cursor —— */
+abbr.g{text-decoration:none;border-bottom:2px dotted var(--accent);cursor:help;position:relative}
+abbr.g::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:300px;padding:6px 10px;background:var(--hl);color:var(--ink);border:1px solid var(--ink);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:15px;line-height:1.3;font-weight:400;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .2s,transform .2s;z-index:300;white-space:normal;text-align:left}
+abbr.g:hover::after,abbr.g:focus::after{opacity:1;transform:none}
+
+#repos{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+/* —— animaciones (transform/opacidad) —— */
 @keyframes pulse{50%{transform:scale(1.04)}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 @keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
 @keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}70%{transform:scale(.95)}100%{opacity:1;transform:none}}
 @keyframes packet{0%{transform:translateX(0);opacity:1}100%{transform:translateX(34px);opacity:0}}
-@keyframes flash{from{background:rgba(91,140,255,.4)}}
+@keyframes flash{from{opacity:.2}}
 @keyframes slide{from{opacity:0;transform:translateX(16px)}}
 @keyframes fly{to{transform:translate(6px,-4px) rotate(6deg)}}
-@keyframes dash{to{background-position:16px 0}}
-@keyframes travel{0%{left:96px;opacity:1}100%{left:calc(100% - 112px);opacity:1}}
+@keyframes travel{0%{left:110px;opacity:1}100%{left:calc(100% - 126px);opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
 <header>
-  <div class="logo"><i>🛰️</i> Vigía · Laboratorio</div>
-  <p>¿Cómo sabe un sitio cuándo lo visita un agente de IA? Ejecuta, rompe y reconfigura: verás señal por señal <b>qué se vio, por qué importa y cómo se evade</b>.</p>
+  <div class="logo"><i data-ic="eye"></i> Vigía <small>laboratorio</small></div>
+  <p>¿Cómo sabe un sitio que lo visita un robot de IA? Elige un visitante, <b>adivina</b> qué dirá Vigía y compara.</p>
   <div class="chips"><span class="chip">eventos <b id="c-ev">0</b></span><span class="chip">alertas enviadas <b id="c-sent">0</b></span><span class="chip">suprimidas <b id="c-sup">0</b></span></div>
-  <button class="sm" id="theme" title="Cambiar tema">🌓</button>
   <button class="sm" id="reset">Reiniciar memoria</button>
 </header>
 <nav id="tabs">
-  <button data-tab="lab" class="on">🔬 Laboratorio</button>
-  <button data-tab="probe">🧪 Pruébalo tú</button>
-  <button data-tab="matrix">🗺️ Matriz de evasión</button>
-  <button data-tab="how">📚 Cómo funciona</button>
+  <button data-tab="lab" class="on"><i data-ic="flask"></i> Laboratorio</button>
+  <button data-tab="probe"><i data-ic="send"></i> Pruébalo tú</button>
+  <button data-tab="matrix"><i data-ic="grid"></i> Matriz de evasión</button>
+  <button data-tab="how"><i data-ic="book"></i> Cómo funciona</button>
 </nav>
 <main>
 
 <!-- ================= LABORATORIO ================= -->
-<section class="tab on" id="tab-lab"><div class="pane"><div class="layout">
+<section class="tab on" id="tab-lab"><div class="pane">
+  <div class="ideas" aria-label="Las tres ideas del laboratorio">
+    <div class="idea"><span class="n">1</span><b>Un sitio puede ver quién llega</b><span class="small">Mira el nombre que declara, la IP y si trae una firma.</span></div>
+    <div class="idea"><span class="n">2</span><b>Y cómo se porta</b><span class="small">Ritmo, cabeceras y trampas.</span></div>
+    <div class="idea"><span class="n">3</span><b>Ninguna señal es infalible</b><span class="small">Hay robots que se disfrazan muy bien.</span></div>
+  </div>
+  <div class="layout">
   <div>
-    <h2>1 · Elige un visitante</h2>
-    <div class="row2"><button class="primary" id="run-all">▶ Ejecutar todos</button><span class="small" id="run-summary"></span></div>
+    <div class="guide" id="guide"></div>
+    <div class="row2" style="justify-content:space-between">
+      <label class="toggle"><input type="checkbox" id="learn" checked> Adivinar antes de ejecutar</label>
+      <span class="small" id="pred-score"></span>
+    </div>
+    <h2 class="mk" style="margin-top:12px">1 · Elige un visitante</h2>
+    <div class="row2" style="margin:8px 0"><button class="sm" id="run-all"><i data-ic="play"></i> Ejecutar todos (rápido)</button><span class="small" id="run-summary"></span></div>
     <div class="progress" id="progress"><i></i></div>
-    <div class="filters" id="filters"></div>
     <div id="scenarios"></div>
   </div>
   <div>
-    <div class="row2" style="justify-content:space-between"><h2>2 · Mira cómo razona Vigía</h2>
-      <div class="row2"><button class="sm" id="replay">↻ Repetir animación</button><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none"><span>velocidad</span><input id="speed" type="range" min="1" max="5" value="3" style="width:90px"></label></div></div>
-    <div id="stage-lab"></div>
-    <div class="detailpane" id="detail-lab"><span class="small">Haz clic en cualquier capa para ver la evidencia. Pasa el cursor sobre una capa y pulsa ⊘ para simular «¿y si esta capa no existiera?».</span></div>
-    <h2 style="margin-top:16px">3 · Bitácora en vivo</h2>
-    <div class="card" style="padding:0;overflow:auto;max-height:280px">
-      <table><thead><tr><th>Hora</th><th>Escenario / petición</th><th>IP</th><th>Veredicto</th><th>Pts</th><th>Sev.</th><th>Alerta</th></tr></thead><tbody id="feed"></tbody></table>
-      <div id="feed-empty" class="small" style="padding:12px">Aún no hay eventos. Ejecuta un escenario de la izquierda.</div>
-    </div>
-    <h2 style="margin-top:16px">📬 Bandeja del dueño del sitio</h2>
-    <div class="small">Lo que recibiría el dueño. NO todo genera mensaje (umbral) y repetir el mismo caso lo suprime (enfriamiento).</div>
+    <div class="row2" style="justify-content:space-between"><h2 class="mk">2 · Mira cómo razona Vigía</h2>
+      <div class="stepbar">
+        <label class="toggle"><input type="checkbox" id="stepmode"> Paso a paso</label>
+        <button class="sm primary" id="next-layer" hidden>Siguiente capa <i data-ic="play"></i></button>
+        <button class="sm" id="replay"><i data-ic="redo"></i> Repetir</button>
+        <label class="toggle" style="gap:6px">velocidad <input id="speed" type="range" min="1" max="5" value="3" style="width:90px"></label>
+      </div></div>
+    <div id="stage-lab" style="margin-top:10px"></div>
+    <div class="detailpane" id="detail-lab"><span class="small">Pulsa una capa para ver la evidencia. Con <b>Simular sin esta capa</b> pruebas «¿y si no existiera?».</span></div>
+    <h2 class="mk" style="margin-top:22px"><i data-ic="mail"></i> 3 · Lo que recibiría el dueño del sitio</h2>
+    <div class="small" style="margin-top:4px">No todo genera mensaje: hay <abbr class="g" data-tip="Nivel mínimo de gravedad para avisar.">umbral</abbr> y <abbr class="g" data-tip="Tiempo de espera para no repetir el mismo aviso.">enfriamiento</abbr>.</div>
     <div id="alerts"></div>
+    <details class="more"><summary>Bitácora técnica de eventos</summary>
+      <div class="card" style="padding:0;overflow:auto;max-height:280px;margin-top:8px">
+        <table><thead><tr><th>Hora</th><th>Escenario / petición</th><th>IP</th><th>Veredicto</th><th>Pts</th><th>Sev.</th><th>Alerta</th></tr></thead><tbody id="feed"></tbody></table>
+        <div id="feed-empty" class="small" style="padding:12px">Aún no hay eventos. Ejecuta un visitante de la izquierda.</div>
+      </div>
+    </details>
   </div>
 </div></div></section>
 
 <!-- ================= PRUÉBALO TÚ ================= -->
 <section class="tab" id="tab-probe"><div class="pane"><div class="layout">
   <div>
-    <h2>Arma tu petición</h2>
+    <h2 class="mk">Elige un caso</h2>
+    <p class="small">Un clic y se envía. Si quieres, abajo lo armas a mano.</p>
     <div class="row2" id="presets"></div>
+    <details class="more"><summary>Armar la petición a mano</summary>
     <label>Ruta</label>
     <select id="p-path"><option>/llms.txt</option><option>/</option><option>/robots.txt</option><option>/docs/introduccion</option></select>
     <label>IP de origen (simulada)</label>
@@ -266,30 +350,34 @@ tr.new{animation:flash 1.2s}
       <option value="CCBot/2.0 (https://commoncrawl.org/faq/)">CCBot</option>
       <option value="">(sin User-Agent)</option>
     </select>
-    <label style="text-transform:none;display:flex;gap:6px;align-items:center"><input type="checkbox" id="p-browserhdr"> Enviar cabeceras de navegador (accept-language, sec-fetch-*, sec-ch-ua)</label>
+    <label class="toggle" style="margin-top:10px"><input type="checkbox" id="p-browserhdr"> Enviar cabeceras de navegador</label>
     <label>Firma criptográfica (Web Bot Auth)</label>
     <select id="p-sign"><option value="">ninguna</option><option value="valid">válida (agente de demo)</option><option value="tampered">inválida (firma de otro sitio)</option></select>
     <h3 style="margin-top:14px">Así viajaría por la red</h3>
     <div class="http mono" id="p-preview"></div>
-    <button class="primary" id="p-go" style="margin-top:12px;width:100%">Enviar petición ▶</button>
+    <button class="primary" id="p-go" style="margin-top:12px;width:100%">Enviar petición</button>
+    </details>
   </div>
   <div>
-    <h2>Resultado</h2>
-    <div id="stage-probe"></div>
-    <div class="detailpane" id="detail-probe"><span class="small">Envía una petición para ver cómo la evalúa cada capa.</span></div>
+    <h2 class="mk">Resultado</h2>
+    <div id="stage-probe" style="margin-top:10px"></div>
+    <div class="detailpane" id="detail-probe"><span class="small">Elige un caso para ver cómo lo evalúa cada capa.</span></div>
   </div>
 </div></div></section>
 
 <!-- ================= MATRIZ ================= -->
 <section class="tab" id="tab-matrix"><div class="pane">
-  <h2>Matriz de evasión: ¿qué señal atrapa a quién?</h2>
-  <p class="small">Corre <b>todos</b> los escenarios en una instancia aparte. <span style="color:var(--purple)">Morado</span> = empuja hacia «automatizado»; <span style="color:var(--ok)">verde</span> = empuja hacia «humano». Las filas con borde rojo son <b>límites honestos</b>: ningún método es perfecto. Haz clic en una fila para verla en el laboratorio.</p>
+  <h2 class="mk">Matriz de evasión: ¿qué señal atrapa a quién?</h2>
+  <p class="small" style="max-width:80ch">Corre <b>todos</b> los escenarios aparte. <span style="color:var(--blue);font-weight:700">Azul</span> = empuja hacia «automatizado»; <span style="color:var(--ok);font-weight:700">verde</span> = empuja hacia «humano». Las filas con borde rojo son <b>límites honestos</b>. Haz clic en una fila para verla en el laboratorio.</p>
   <div class="row2">
     <button class="primary" id="m-go">Calcular matriz</button>
-    <span class="small">Calibración en vivo —</span>
-    <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">«automatizado» desde <input type="range" id="m-th-a" min="10" max="100" value="60" style="width:110px"><output id="m-th-a-o">60</output></label>
-    <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">«sospechoso» desde <input type="range" id="m-th-s" min="0" max="90" value="30" style="width:110px"><output id="m-th-s-o">30</output></label>
-    <button class="sm ghost" id="m-th-r">restablecer</button>
+    <details class="adv" style="flex:1;min-width:260px"><summary>Calibrar umbrales en vivo</summary>
+      <div class="row2" style="margin-top:6px">
+        <label class="toggle">«automatizado» desde <input type="range" id="m-th-a" min="10" max="100" value="60" style="width:110px"><output id="m-th-a-o">60</output></label>
+        <label class="toggle">«sospechoso» desde <input type="range" id="m-th-s" min="0" max="90" value="30" style="width:110px"><output id="m-th-s-o">30</output></label>
+        <button class="sm ghost" id="m-th-r">restablecer</button>
+      </div>
+    </details>
   </div>
   <div class="small" id="m-sum" style="margin:8px 0"></div>
   <div style="overflow:auto"><table class="heat" id="matrix"></table></div>
@@ -297,75 +385,77 @@ tr.new{animation:flash 1.2s}
 
 <!-- ================= CÓMO FUNCIONA ================= -->
 <section class="tab" id="tab-how"><div class="pane">
+  <p class="small" style="margin-top:0">Seis bloques cortos. Abre uno a la vez; el primero ya está abierto.</p>
 
-  <div class="sec">
-    <h2><em>1</em> El viaje de cada petición <button class="sm" id="flow-play">▶ animar</button></h2>
-    <div class="flow" id="flow"></div>
-    <div class="learn" id="flow-info">Haz clic en cualquier paso (o pulsa «animar»).</div>
-  </div>
+  <details class="sec" open>
+    <summary><em>1</em><h2>El viaje de cada petición</h2><button class="sm" id="flow-play"><i data-ic="play"></i> animar</button></summary>
+    <div class="body"><div class="flow" id="flow"></div>
+    <div class="learn" id="flow-info">Haz clic en cualquier paso (o pulsa «animar»).</div></div>
+  </details>
 
-  <div class="sec">
-    <h2><em>2</em> La escalera de la identidad</h2>
-    <p class="small">Decir «soy GPTBot» no vale nada: es un texto. Cuanto más arriba, más difícil de falsificar. Haz clic en cada peldaño.</p>
+  <details class="sec">
+    <summary><em>2</em><h2>La escalera de la identidad</h2></summary>
+    <div class="body"><p class="small">Decir «soy GPTBot» no vale nada: es un texto. Cuanto más arriba, más difícil de falsificar.</p>
     <div class="ladder" id="ladder"></div>
-    <div class="learn" id="ladder-info"></div>
-  </div>
+    <div class="learn" id="ladder-info"></div></div>
+  </details>
 
-  <div class="sec">
-    <h2><em>3</em> Firma criptográfica (Web Bot Auth): intenta engañarla</h2>
-    <div class="cols">
+  <details class="sec">
+    <summary><em>3</em><h2>Firma criptográfica: intenta engañarla</h2></summary>
+    <div class="body"><div class="cols">
       <div>
         <label>Elige qué hace el agente</label>
         <select id="wba-case"></select>
-        <div class="row2" style="margin-top:8px"><button class="primary" id="wba-go">▶ Enviar petición firmada</button></div>
-        <div class="wire" id="wba-wire"><div class="a">🤖 Agente</div><div class="line"></div><div class="msg"></div><div class="b">🌐 Sitio</div></div>
+        <div class="row2" style="margin-top:8px"><button class="primary" id="wba-go">Enviar petición firmada</button></div>
+        <div class="wire" id="wba-wire"><div class="a"><i data-ic="bot"></i> Agente</div><div class="line"></div><div class="msg"></div><div class="b"><i data-ic="globe"></i> Sitio</div></div>
         <div class="small" id="wba-hint"></div>
       </div>
       <ul class="checks" id="wba-checks"></ul>
-    </div>
-  </div>
+    </div></div>
+  </details>
 
-  <div class="sec">
-    <h2><em>4</em> Canarios (honeypots): quién sigue un enlace que nadie debería seguir</h2>
-    <div class="cols">
+  <details class="sec">
+    <summary><em>4</em><h2>Canarios: quién sigue un enlace que nadie debería seguir</h2></summary>
+    <div class="body"><div class="cols">
       <div>
         <label>Visitante</label>
         <select id="hp-case"></select>
         <div class="http mono" id="hp-doc" style="margin-top:8px"></div>
       </div>
       <ul class="checks" id="hp-checks"></ul>
-    </div>
-  </div>
+    </div></div>
+  </details>
 
-  <div class="sec">
-    <h2><em>5</em> Alertas sin ruido: umbral + enfriamiento <button class="sm" id="al-reset">limpiar</button></h2>
-    <div class="row2">
-      <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">enfriamiento <input id="al-cd" type="range" min="1" max="10" value="4" style="width:110px"><output id="al-cd-o">4 s</output></label>
-      <label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center">avisar desde <select id="al-min" style="width:auto"><option value="1">info</option><option value="2" selected>aviso</option><option value="3">alto</option></select></label>
+  <details class="sec">
+    <summary><em>5</em><h2>Alertas sin ruido: umbral + enfriamiento</h2><button class="sm" id="al-reset">limpiar</button></summary>
+    <div class="body"><div class="row2">
+      <label class="toggle">enfriamiento <input id="al-cd" type="range" min="1" max="10" value="4" style="width:110px"><output id="al-cd-o">4 s</output></label>
+      <label class="toggle">avisar desde <select id="al-min" style="width:auto"><option value="1">info</option><option value="2" selected>aviso</option><option value="3">alto</option></select></label>
       <span class="small">Emite eventos del <b>mismo visitante</b>:</span>
       <button class="sm" data-al="1">info</button><button class="sm" data-al="2">aviso</button><button class="sm" data-al="3">ALTO</button>
-      <button class="sm ghost" data-adv="1">⏩ +1 s</button><button class="sm ghost" data-adv="3">⏩ +3 s</button>
+      <button class="sm ghost" data-adv="1">+1 s</button><button class="sm ghost" data-adv="3">+3 s</button>
     </div>
     <div class="tl" id="al-tl"></div>
-    <div class="small" id="al-log"></div>
-  </div>
+    <div class="small" id="al-log"></div></div>
+  </details>
 
-  <div class="sec">
-    <h2><em>6</em> Qué mitiga y qué NO</h2>
-    <div class="cz">
-      <div class="card"><h3>✅ Sí aporta</h3><ul><li><b>Visibilidad:</b> cada visita deja evidencia.</li><li><b>Alerta al dueño</b> con umbral y enfriamiento.</li><li><b>Identidad verificable</b> para bots honestos.</li><li><b>Suplantaciones</b> detectadas (UA sin IP correcta).</li></ul></div>
-      <div class="card"><h3>📜 Es declarativo</h3><ul><li><b>Aviso</b> en llms.txt, robots.txt y cabeceras: disuade y deja constancia, <b>no obliga</b>.</li><li><code>Content-Usage: train-ai=n</code> (borrador IETF aipref).</li><li>Respuesta graduada: observar por defecto; bloquear solo si lo activas.</li></ul></div>
-      <div class="card"><h3>⚠️ No promete</h3><ul><li>Detectar un <b>agente con navegador real</b> que actúa como persona (mira la matriz).</li><li>Saber si un mensaje llegó a leerse.</li><li>Que los pesos sean «verdad»: son criterio de diseño.</li></ul></div>
+  <details class="sec">
+    <summary><em>6</em><h2>Qué mitiga y qué NO</h2></summary>
+    <div class="body"><div class="cz">
+      <div class="card"><h3><i data-ic="check"></i> Sí aporta</h3><ul><li><b>Visibilidad:</b> cada visita deja evidencia.</li><li><b>Alerta al dueño</b> con umbral y enfriamiento.</li><li><b>Identidad verificable</b> para bots honestos.</li><li><b>Suplantaciones</b> detectadas (nombre sin IP correcta).</li></ul></div>
+      <div class="card"><h3><i data-ic="scroll"></i> Es declarativo</h3><ul><li><b>Aviso</b> en llms.txt, robots.txt y cabeceras: disuade y deja constancia, <b>no obliga</b>.</li><li><code>Content-Usage: train-ai=n</code> (borrador IETF aipref).</li><li>Respuesta graduada: observar por defecto; bloquear solo si lo activas.</li></ul></div>
+      <div class="card"><h3><i data-ic="alert"></i> No promete</h3><ul><li>Detectar un <b>agente con navegador real</b> que actúa como persona (mira la matriz).</li><li>Saber si un mensaje llegó a leerse.</li><li>Que los pesos sean «verdad»: son criterio de diseño.</li></ul></div>
     </div>
     <p class="small" id="ranges"></p>
-    <p class="small">Documentación: <code>docs/INVESTIGACION.md</code> · <code>docs/GUIA-DE-ESTUDIO.md</code> · <code>docs/decisiones/</code></p>
-  </div>
-  <div class="sec">
-    <h2><em>7</em> Material de estudio: otros proyectos que atacan lo mismo</h2>
-    <p class="small">Lista hecha por búsqueda el 2-dic-2026; no se auditó su código. Revisa licencia y último commit antes de usarlos. Detalle y ejercicio en <code>docs/MATERIAL-DE-ESTUDIO.md</code>.</p>
+    <p class="small">Documentación: <code>docs/INVESTIGACION.md</code> · <code>docs/GUIA-DE-ESTUDIO.md</code> · <code>docs/decisiones/</code></p></div>
+  </details>
+
+  <details class="sec">
+    <summary><em>7</em><h2>Material de estudio</h2></summary>
+    <div class="body"><p class="small">Proyectos que atacan lo mismo. Lista hecha por búsqueda el 2-dic-2026; no se auditó su código. Revisa licencia y último commit antes de usarlos. Detalle en <code>docs/MATERIAL-DE-ESTUDIO.md</code>.</p>
     <div class="row2" id="repo-filters"></div>
-    <div class="cz" id="repos"></div>
-  </div>
+    <div class="cz" id="repos" style="margin-top:10px"></div></div>
+  </details>
 </div></section>
 </main>
 
@@ -381,19 +471,90 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const api = (path, body) => fetch(path, body ? { method: 'POST', body: JSON.stringify(body) } : undefined).then((r) => r.json());
 
+
+/* ---------- íconos (trazo a mano, sin emojis) y glosario ---------- */
+const ICONS = {
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',
+  send:'<path d="M4 12 20 4l-6 16-3-7z"/>',
+  grid:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/>',
+  book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v13"/>',
+  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3M6 16c.6-1.4 1.8-2 3-2s2.4.6 3 2"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  pen:'<path d="M4 20h16M7 16l9-9 3 3-9 9H7z"/>',
+  list:'<path d="M5 6h14M5 12h14M5 18h9"/>',
+  code:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13l-2 2 2 2M14 13l2 2-2 2"/>',
+  jar:'<path d="M8 4h8v3l2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l2-2z"/><path d="M9 13h6"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',
+  beaker:'<path d="M6 3h12M8 3v7l-3 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-3-8V3"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  inbox:'<path d="m3 13 3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+  play:'<path d="M7 4v16l13-8z"/>',
+  redo:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  bot:'<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13v1M15 13v1M9 17h6"/>',
+  circle:'<circle cx="12" cy="12" r="4"/>',
+  scroll:'<path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V4"/><path d="M7 4a3 3 0 0 0-3 3v1h3M11 9h4M11 13h4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+};
+const ic = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] ?? ''}</svg>`;
+const paintIcons = (root = document) => $$('[data-ic]', root).forEach((e) => { if (!e.firstChild) e.innerHTML = ic(e.dataset.ic); });
+
+/** Glosario: cada término técnico se explica al pasar el cursor (o con Tab). Se subraya la 1.ª aparición por bloque. */
+const GLOSS = {
+  'FCrDNS': 'DNS inverso confirmado: de la IP saco un nombre y compruebo que ese nombre apunta de vuelta a la misma IP.',
+  'Web Bot Auth': 'Estándar en borrador: el robot firma cada petición con una clave privada y el sitio la verifica.',
+  'RFC 9421': 'La norma de firmas de mensajes HTTP en la que se apoya Web Bot Auth.',
+  'honeypot': 'Trampa: un enlace que una persona no ve, pero un robot sí sigue.',
+  'canarios': 'Enlaces trampa únicos: si alguien los sigue, sabemos que leyó ese contenido.',
+  'canario': 'Enlace trampa único: si alguien lo sigue, sabemos que leyó ese contenido.',
+  'nonce': 'Número de un solo uso: si reaparece, es una repetición.',
+  'HMAC': 'Sello hecho con una clave secreta: permite saber que el enlace lo emitimos nosotros.',
+  'replay': 'Repetición: reenviar una petición firmada que ya se usó.',
+  'scraper': 'Programa que descarga páginas en masa.',
+  'tarpit': 'Trampa que atasca a los robots con páginas infinitas.',
+  'SSRF': 'Truco para que un servidor haga peticiones a donde el atacante quiere.',
+  'TLS': 'El cifrado de la conexión. Su «huella» puede delatar a un cliente que no es un navegador.',
+  'User-Agent': 'Texto con que un visitante dice quién es. Cualquiera puede escribir cualquier cosa.',
+  'headless': 'Navegador sin ventana, manejado por un programa.',
+  'fixture': 'Dato de ejemplo fijo, solo para pruebas.',
+  'umbral': 'Nivel mínimo de gravedad para avisar.',
+  'enfriamiento': 'Tiempo de espera para no repetir el mismo aviso.',
+};
+function applyGlossary(root) {
+  const terms = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+  const re = new RegExp('(?<![\\wÁ-ú-])(' + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\wÁ-ú-])', 'i');
+  const seen = new Set();
+  const skip = 'SCRIPT,STYLE,BUTTON,ABBR,CODE,SELECT,OPTION,TEXTAREA,SUMMARY,H2,H3,TH,LABEL,INPUT,SVG';
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && !n.parentElement.closest(skip.split(',').map((x) => x.toLowerCase()).join(',')) && re.test(n.nodeValue) ? 1 : 2) });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    const block = n.parentElement.closest('.sec,.detailpane,.card,.scn,.learn,.note,#flow-info,.pane') ?? root; const m = n.nodeValue.match(re); if (!m) continue;
+    const key = (block.id || block.className) + '|' + m[1].toLowerCase(); if (seen.has(key)) continue; seen.add(key);
+    const k = terms.find((t) => t.toLowerCase() === m[1].toLowerCase());
+    const a = document.createElement('abbr'); a.className = 'g'; a.tabIndex = 0; a.dataset.tip = GLOSS[k]; a.textContent = m[1];
+    const after = n.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[1].length); n.after(a);
+  }
+}
+
 const VERDICT = { 'verified-agent': 'Agente verificado', 'spoofed-agent': 'Suplantación', 'unverified-agent': 'Agente no verificable',
   'likely-automated': 'Automatizado probable', suspicious: 'Sospechoso', 'likely-human': 'Probable humano' };
 const SEV = { none: '—', info: 'info', warn: 'aviso', high: 'ALTO' };
-const ALERT = { sent: '✉ enviada', 'below-threshold': 'bajo umbral', 'suppressed-cooldown': '⏳ suprimida' };
+const ALERT = { sent: 'enviada', 'below-threshold': 'bajo umbral', 'suppressed-cooldown': 'suprimida' };
 const SIGMETA = [
-  { id: 'ua-declared', nm: 'User-Agent', ic: '🪪', grp: 'id' },
-  { id: 'ip-verification', nm: 'IP / DNS', ic: '🌐', grp: 'id' },
-  { id: 'web-bot-auth', nm: 'Firma', ic: '🔏', grp: 'id' },
-  { id: 'header-consistency', nm: 'Cabeceras', ic: '🧾', grp: 'beh' },
-  { id: 'machine-resource', nm: 'Recurso máquina', ic: '📄', grp: 'beh' },
-  { id: 'honeypot', nm: 'Canario', ic: '🪤', grp: 'beh' },
-  { id: 'behavior', nm: 'Ritmo', ic: '⏱️', grp: 'beh' },
-  { id: 'client-js', nm: 'Baliza JS', ic: '🧪', grp: 'beh' },
+  { id: 'ua-declared', nm: 'User-Agent', ic: 'id', grp: 'id' },
+  { id: 'ip-verification', nm: 'IP / DNS', ic: 'globe', grp: 'id' },
+  { id: 'web-bot-auth', nm: 'Firma', ic: 'pen', grp: 'id' },
+  { id: 'header-consistency', nm: 'Cabeceras', ic: 'list', grp: 'beh' },
+  { id: 'machine-resource', nm: 'Recurso máquina', ic: 'code', grp: 'beh' },
+  { id: 'honeypot', nm: 'Canario', ic: 'jar', grp: 'beh' },
+  { id: 'behavior', nm: 'Ritmo', ic: 'timer', grp: 'beh' },
+  { id: 'client-js', nm: 'Baliza JS', ic: 'beaker', grp: 'beh' },
 ];
 const SIGNAME = Object.fromEntries(SIGMETA.map((m) => [m.id, m.nm]));
 const RANK = { cryptographic: 5, network: 4, spoofed: 3, claimed: 2, none: 0 };
@@ -421,6 +582,24 @@ function recompute(signals, muted, th = TH) {
   return { level, score, verdict: verdictFor(level, score, th) };
 }
 
+
+/* ---------- resumen en lenguaje simple ---------- */
+const PLAIN = {
+  'verified-agent': 'Es un robot honesto: dijo quién era y se pudo comprobar.',
+  'spoofed-agent': 'Dice ser un robot conocido, pero la IP o la firma no coinciden: es un impostor.',
+  'unverified-agent': 'Dice ser un robot conocido, pero no hay forma de comprobarlo.',
+  'likely-automated': 'Se comporta como una máquina.',
+  suspicious: 'Hay indicios de que es una máquina, pero no bastan para estar seguros.',
+  'likely-human': 'Parece una persona. Ojo: un robot que imite muy bien también se vería así.',
+};
+function plainText(r, signals, muted) {
+  const base = PLAIN[r.verdict] ?? '';
+  if (['verified-agent', 'spoofed-agent', 'unverified-agent'].includes(r.verdict)) return base;
+  const top = signals.filter((s) => s.fired && !muted.has(s.id) && s.weight !== 0).sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))[0];
+  return top ? `${base} Pesó más: «${SIGNAME[top.id]}».` : base;
+}
+const stepMode = () => $('#stepmode')?.checked && !REDUCED;
+
 /* ============================ STAGE ============================
    El diagrama animado: petición → 8 capas de evidencia → puntaje/veredicto → alerta.
    Se usa en «Laboratorio» y en «Pruébalo tú» (dos instancias independientes). */
@@ -436,15 +615,16 @@ class Stage {
       </div>
       <div class="st-out">
         <h5>Conclusión</h5>
+        <div class="plain" data-f="plain">Elige un visitante para ver qué concluye Vigía.</div>
         <svg class="gauge" viewBox="0 0 200 118" aria-label="Medidor de automatización">
           <g data-f="zones" fill="none" stroke-width="16"></g>
-          <g class="needle" data-f="needle"><line x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
+          <g class="needle" data-f="needle"><line x1="100" y1="100" x2="100" y2="34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--accent)"/></g>
         </svg>
         <div class="scorebig"><b data-f="score">0</b><span> / 100</span></div>
         <div class="verdict" data-f="verdict"></div>
         <div class="whatif" data-f="whatif"></div>
-        <div class="sliders"><span>auto.</span><input type="range" min="10" max="100" data-th="automated"><output data-o="automated"></output><span>sosp.</span><input type="range" min="0" max="90" data-th="suspicious"><output data-o="suspicious"></output></div>
-        <div class="alertbox" data-f="alert"><span class="env">📭</span><span>Sin alerta todavía</span></div>
+        <details class="adv"><summary>Ajustes avanzados: umbrales</summary><div class="sliders"><span>auto.</span><input type="range" min="10" max="100" data-th="automated"><output data-o="automated"></output><span>sosp.</span><input type="range" min="0" max="90" data-th="suspicious"><output data-o="suspicious"></output></div></details>
+        <div class="alertbox" data-f="alert"><span class="env">${ic('inbox')}</span><span>Sin alerta todavía</span></div>
         <div class="small" data-f="actions"></div>
       </div>
     </div>`;
@@ -452,7 +632,7 @@ class Stage {
     for (const m of SIGMETA) {
       const t = document.createElement('button');
       t.className = 'tile'; t.dataset.sig = m.id;
-      t.innerHTML = `<span class="ic">${m.ic}</span> <span class="nm">${m.nm}</span><span class="w"></span><span class="tx">sin datos</span><span class="mute-btn" title="¿Y si esta capa no existiera?">⊘</span>`;
+      t.innerHTML = `<span class="ic">${ic(m.ic)}</span> <span class="nm">${m.nm}</span><span class="w"></span><span class="tx">sin datos</span><span class="mute-btn" title="¿Y si esta capa no existiera?">${ic('ban')}</span>`;
       this.q(`[data-g=${m.grp}]`).appendChild(t);
     }
     this.root.addEventListener('click', (e) => {
@@ -472,7 +652,7 @@ class Stage {
   drawZones() {
     const R = 80, L = Math.PI * R, a = TH.suspicious / 100 * L, b = TH.automated / 100 * L;
     const seg = (from, to, color) => `<path d="M20 100 A80 80 0 0 1 180 100" stroke="${color}" stroke-dasharray="${Math.max(0, to - from)} ${L * 2}" stroke-dashoffset="${-from}" class="zone"/>`;
-    this.q('[data-f=zones]').innerHTML = seg(0, a, 'var(--human)') + seg(a, b, 'var(--info)') + seg(b, L, 'var(--purple)');
+    this.q('[data-f=zones]').innerHTML = seg(0, a, 'var(--human)') + seg(a, b, 'var(--mid)') + seg(b, L, 'var(--purple)');
   }
   setNeedle(score) { this.q('[data-f=needle]').style.transform = `rotate(${-90 + score * 1.8}deg)`; this.q('[data-f=score]').textContent = Math.round(score); }
   tile(id) { return this.q(`.tile[data-sig=${id}]`); }
@@ -503,19 +683,20 @@ class Stage {
     if (!this.ev) return;
     const a = this.ev.assessment, r = recompute(a.signals, this.muted);
     this.setNeedle(r.score);
+    this.q('[data-f=plain]').textContent = plainText(r, a.signals, this.muted);
     this.q('[data-f=verdict]').innerHTML = badge(r.verdict);
     const base = verdictFor(a.identity.level, a.score, { automated: 60, suspicious: 30 });
     const changed = this.muted.size > 0 || TH.automated !== 60 || TH.suspicious !== 30;
-    this.q('[data-f=whatif]').textContent = changed ? (r.verdict !== base ? `⚠ Simulación: pasaría de «${VERDICT[base]}» a «${VERDICT[r.verdict]}»` : 'Simulación: el veredicto no cambia') : '';
+    this.q('[data-f=whatif]').textContent = changed ? (r.verdict !== base ? `Simulación: pasaría de «${VERDICT[base]}» a «${VERDICT[r.verdict]}»` : 'Simulación: el veredicto no cambia') : '';
   }
   /** Reproduce la evaluación capa por capa. Un nuevo `play` cancela al anterior. */
   async play(ev, { instant = false } = {}) {
-    const my = ++this.token; this.ev = ev; this.muted = new Set(); this.sel = null;
+    this._next?.(); const my = ++this.token; this.ev = ev; this.muted = new Set(); this.sel = null;
     const a = ev.assessment, stage = this.q('.stage');
     this.q('[data-f=path]').textContent = `${a.request.method} ${a.request.path.length > 22 ? a.request.path.slice(0, 22) + '…' : a.request.path}`;
     this.q('[data-f=req]').innerHTML = `IP ${esc(a.request.ip)}<br>UA: ${esc((a.request.userAgent || '(vacío)').slice(0, 90))}`;
-    this.q('[data-f=verdict]').innerHTML = ''; this.q('[data-f=whatif]').textContent = '';
-    this.q('[data-f=alert]').className = 'alertbox'; this.q('[data-f=alert]').innerHTML = '<span class="env">⏳</span><span>evaluando…</span>';
+    this.q('[data-f=verdict]').innerHTML = ''; this.q('[data-f=whatif]').textContent = ''; this.q('[data-f=plain]').textContent = 'Evaluando capa por capa…';
+    this.q('[data-f=alert]').className = 'alertbox'; this.q('[data-f=alert]').innerHTML = `<span class="env">${ic('clock')}</span><span>evaluando…</span>`;
     this.q('[data-f=actions]').textContent = '';
     this.resetTiles(); this.setNeedle(0);
     const d = instant ? 0 : speedMs();
@@ -523,6 +704,7 @@ class Stage {
     let run = 0;
     for (const m of SIGMETA) {
       const s = a.signals.find((x) => x.id === m.id); if (!s) continue;
+      if (stepMode() && !instant) { await this.waitNext(m); if (my !== this.token) return; }
       if (d) { this.tile(m.id).classList.add('scan'); await sleep(d); if (my !== this.token) return; }
       this.paintTile(s, !!d);
       if (s.fired) run = Math.max(0, Math.min(100, run + s.weight));
@@ -533,13 +715,21 @@ class Stage {
     this.refreshConclusion(true);
     const al = ev.alert.status;
     this.q('[data-f=alert]').className = 'alertbox ' + (al === 'sent' ? 'sent' : '');
-    this.q('[data-f=alert]').innerHTML = al === 'sent' ? '<span class="env">✉️</span><span><b>Alerta enviada al dueño</b><br>severidad ' + SEV[a.severity] + '</span>'
-      : al === 'suppressed-cooldown' ? '<span class="env">⏳</span><span><b>Suprimida</b> por enfriamiento: ya se avisó de esto hace poco</span>'
-      : '<span class="env">📭</span><span><b>Sin alerta</b>: bajo el umbral configurado</span>';
+    this.q('[data-f=alert]').innerHTML = al === 'sent' ? `<span class="env">${ic('mail')}</span><span><b>Alerta enviada al dueño</b><br>severidad ${SEV[a.severity]}</span>`
+      : al === 'suppressed-cooldown' ? `<span class="env">${ic('clock')}</span><span><b>Suprimida</b> por enfriamiento: ya se avisó de esto hace poco</span>`
+      : `<span class="env">${ic('inbox')}</span><span><b>Sin alerta</b>: bajo el umbral configurado</span>`;
     this.q('[data-f=actions]').textContent = 'Acciones: ' + ev.actions.join(' · ');
     // Seleccionar automáticamente la capa más influyente.
     const top = [...a.signals].filter((s) => s.fired).sort((x, y) => Math.abs(y.weight) - Math.abs(x.weight) || (y.identity ? 1 : 0) - (x.identity ? 1 : 0))[0];
     this.select(top ? top.id : a.signals[0].id);
+  }
+  /** Modo «paso a paso»: se detiene antes de cada capa hasta que se pulse «Siguiente». */
+  async waitNext(m) {
+    if (this.root.id !== 'stage-lab') return;
+    const b = $('#next-layer'); b.hidden = false; b.firstChild.textContent = `Siguiente: ${m.nm} `;
+    this.tile(m.id).classList.add('scan');
+    let mine; await new Promise((res) => { mine = res; this._next = res; b.onclick = () => res(); });
+    if (this._next === mine) { b.hidden = true; this._next = null; }
   }
   renderDetail() {
     const a = this.ev?.assessment; if (!a) return;
@@ -550,12 +740,13 @@ class Stage {
       ${sc ? `<div class="learn"><b>Qué aprendes:</b> ${esc(sc.teaches)}</div>` : ''}
       ${sc && sc.limitation ? `<div class="note"><b>Límite honesto:</b> ${esc(sc.limitation)}</div>` : ''}
       <p style="margin:6px 0"><b>Identidad:</b> nivel <code>${esc(a.identity.level)}</code> — ${esc(a.identity.label || 'sin identidad declarada')}. <span class="small">${esc(a.identity.detail)}</span></p>
-      ${s ? `<h3 style="margin-top:10px">${SIGMETA.find((m) => m.id === s.id)?.ic ?? ''} ${esc(s.title)} <span class="small">· ${s.fired ? 'se activó (' + (s.weight > 0 ? '+' : '') + s.weight + ')' : 'sin indicios'}</span>
-        <button class="sm" id="mute-this">${muted ? 'Restaurar esta capa' : '⊘ Simular sin esta capa'}</button></h3>
+      ${s ? `<h3 style="margin-top:10px">${ic(SIGMETA.find((m) => m.id === s.id)?.ic)} ${esc(s.title)} <span class="small">· ${s.fired ? 'se activó (' + (s.weight > 0 ? '+' : '') + s.weight + ')' : 'sin indicios'}</span>
+        <button class="sm" id="mute-this">${muted ? 'Restaurar esta capa' : ic('ban') + ' Simular sin esta capa'}</button></h3>
         <div class="kv"><span class="k">Se vio:</span>${esc(s.evidence)}</div>
         <div class="kv"><span class="k">Por qué importa:</span>${esc(s.why)}</div>
         <div class="kv"><span class="k">Cómo se evade / límites:</span>${esc(s.limits)}</div>` : ''}`;
     $('#mute-this', this.detailEl)?.addEventListener('click', () => this.toggleMute(this.sel));
+    applyGlossary(this.detailEl);
   }
 }
 function syncSliders() { for (const st of [stageLab, stageProbe]) st?.syncSliders(); }
@@ -573,7 +764,6 @@ function showTab(name) {
   $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + name));
 }
-$('#theme').addEventListener('click', () => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark'; });
 
 /* ---------- bitácora ---------- */
 function updateChips() {
@@ -609,20 +799,55 @@ async function refreshAlerts() {
     : '<div class="small" style="padding:6px 0">Sin mensajes todavía.</div>';
 }
 
-/* ---------- escenarios ---------- */
-let filter = 'all';
-function drawFilters() {
-  const opts = [['all', 'Todos'], ...Object.entries(VERDICT)];
-  $('#filters').innerHTML = opts.map(([k, v]) => `<button data-f="${k}" class="${filter === k ? 'on' : ''}">${esc(v)}</button>`).join('');
+/* ---------- escenarios: por nivel, de lo simple a lo difícil ---------- */
+const LEVELS = [
+  { id: 1, t: 'Nivel 1 · Lo básico', h: 'Una persona, un robot honesto, un impostor y un script.', ids: ['human-chrome', 'gptbot-verified', 'gptbot-spoofed', 'curl-llms'] },
+  { id: 2, t: 'Nivel 2 · Cómo se engaña y cómo se atrapa', h: 'Identidades, firmas, trampas y ritmo.', ids: ['claudebot-verified', 'chatgpt-user-verified', 'claude-agent-browser', 'ccbot-unverifiable', 'seo-person-llms', 'python-burst', 'headless-default', 'web-bot-auth-valid', 'web-bot-auth-tampered', 'web-bot-auth-replay', 'stealth-follows-llms', 'ignores-robots-hidden'] },
+  { id: 3, t: 'Nivel 3 · Los límites', h: 'Lo que Vigía NO logra distinguir bien. Esto es lo importante para el profesor.', ids: ['stealth-scraper', 'http-client-impersonating-browser', 'stealth-browser-crawl', 'real-browser-agent'] },
+];
+const GUIDE = [
+  ['human-chrome', 'Una persona normal', 'Tu línea base: así se ve alguien de verdad.'],
+  ['gptbot-verified', 'Un robot honesto', 'Se presenta y se puede comprobar.'],
+  ['gptbot-spoofed', 'Un impostor', 'Dice ser GPTBot, pero la IP no coincide.'],
+  ['real-browser-agent', 'El límite', 'Un agente con navegador real casi no se distingue.'],
+];
+const cleanTitle = (t) => String(t).replace(/^[^\p{L}\p{N}«]+/u, '');
+const PRED = [
+  { k: 'ok', t: 'Es quien dice ser', v: ['verified-agent'] },
+  { k: 'fake', t: 'Miente o no se puede comprobar', v: ['spoofed-agent', 'unverified-agent'] },
+  { k: 'bot', t: 'Parece automatizado', v: ['suspicious', 'likely-automated'] },
+  { k: 'human', t: 'Parece una persona', v: ['likely-human'] },
+];
+const predOf = (verdict) => PRED.find((p) => p.v.includes(verdict))?.k;
+const preds = {}; let pending = null;
+function drawGuide() {
+  const done = GUIDE.filter(([id]) => results[id]).length, next = GUIDE.find(([id]) => !results[id])?.[0];
+  $('#guide').innerHTML = `<h2 class="mk">Empieza aquí: 4 pasos</h2>
+    <div class="gbar"><i style="width:${done / GUIDE.length * 100}%"></i></div>
+    ${GUIDE.map(([id, t, d], i) => `<div class="gstep ${results[id] ? 'done' : id === next ? 'next' : ''}"><span class="dot">${results[id] ? ic('check') : i + 1}</span><div><b>${esc(t)}</b><span class="small">${esc(d)}</span></div>${results[id] ? '' : `<button class="sm ${id === next ? 'primary' : ''}" data-go="${id}">Probar</button>`}</div>`).join('')}
+    <div class="small" style="margin-top:6px">${done === GUIDE.length ? 'Ya viste lo esencial: abre los niveles 2 y 3 o mira la Matriz.' : `${done}/${GUIDE.length} hechos`}</div>`;
 }
-$('#filters').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; drawFilters(); drawScenarios(); });
 function drawScenarios() {
-  $('#scenarios').innerHTML = Object.values(scenarios).filter((s) => filter === 'all' || s.expect === filter).map((s) => {
-    const r = results[s.id];
-    return `<div class="scn" id="scn-${esc(s.id)}"><h3>${esc(s.title)} ${r ? `<span class="result ${r.ok ? 'ok' : 'no'}">${r.ok ? '✔ coincide' : '✘ ' + esc(VERDICT[r.verdict])}</span>` : ''}</h3><p>${esc(s.story)}</p>
-      <div class="row"><span class="small">esperado: ${badge(s.expect)}</span><button class="primary sm" data-run="${esc(s.id)}">Ejecutar ▶</button></div>
+  const card = (s) => {
+    const r = results[s.id], p = preds[s.id];
+    const fb = p && r ? `<div class="feedback ${p.k === predOf(r.verdict) ? '' : 'no'}">${ic(p.k === predOf(r.verdict) ? 'check' : 'x')} Predijiste «${esc(PRED.find((x) => x.k === p.k).t)}»; Vigía dijo «${esc(VERDICT[r.verdict])}». ${p.k === predOf(r.verdict) ? 'Acertaste.' : 'Mira qué capa lo decidió y por qué.'}</div>` : '';
+    const pr = pending === s.id ? `<div class="predict"><b>Antes de ejecutar: ¿qué crees que dirá Vigía?</b><div class="opts">${PRED.map((o) => `<button data-pred="${o.k}" data-for="${esc(s.id)}">${esc(o.t)}</button>`).join('')}</div><button class="sm ghost" data-pred="skip" data-for="${esc(s.id)}">Saltar y ver</button></div>` : '';
+    return `<div class="scn" id="scn-${esc(s.id)}"><h3><span>${esc(cleanTitle(s.title))}</span> ${r ? `<span class="result ${r.ok ? 'ok' : 'no'}">${r.ok ? ic('check') + ' coincide' : ic('x') + ' ' + esc(VERDICT[r.verdict])}</span>` : ''}</h3><p>${esc(s.story)}</p>
+      <div class="row"><span class="small">esperado: ${badge(s.expect)}</span><button class="primary sm" data-run="${esc(s.id)}">Ejecutar</button></div>${pr}${fb}
       <div class="steps">${r ? r.steps.map((st, i) => `<span class="step ${st.status >= 400 ? 'bad' : ''}" style="animation-delay:${i * 40}ms" title="${esc(st.label)}">${esc(st.method)} ${esc(st.path.length > 22 ? st.path.slice(0, 22) + '…' : st.path)} · ${st.status}</span>`).join('') : ''}</div></div>`;
-  }).join('') || '<div class="small">Ningún escenario con ese veredicto esperado.</div>';
+  };
+  const open = new Set($$('#scenarios details[open]').map((d) => d.dataset.lvl)); if (!$('#scenarios details')) open.add('1');
+  $('#scenarios').innerHTML = LEVELS.map((L) => `<details class="lvl" data-lvl="${L.id}" ${open.has(String(L.id)) ? 'open' : ''}><summary>${esc(L.t)}<span class="hint">${esc(L.h)}</span></summary>${L.ids.filter((id) => scenarios[id]).map((id) => card(scenarios[id])).join('')}</details>`).join('');
+  applyGlossary($('#scenarios')); drawGuide(); drawPredScore();
+}
+function drawPredScore() {
+  const all = Object.keys(preds).filter((id) => results[id]), ok = all.filter((id) => preds[id].k === predOf(results[id].verdict)).length;
+  $('#pred-score').textContent = all.length ? `Aciertos: ${ok}/${all.length}` : '';
+}
+/** Con «adivinar» activo, el primer clic abre la pregunta; la respuesta (o «Saltar») ejecuta. */
+async function startScenario(id) {
+  if ($('#learn').checked && !results[id] && pending !== id) { pending = id; drawScenarios(); $('#scn-' + CSS.escape(id))?.scrollIntoView({ block: 'nearest' }); return; }
+  pending = null; await runScenario(id);
 }
 async function runScenario(id, { instant = false } = {}) {
   const card = $('#scn-' + CSS.escape(id)); card?.classList.add('running');
@@ -637,34 +862,43 @@ async function runScenario(id, { instant = false } = {}) {
 function summary() {
   const n = Object.keys(results).length, ok = Object.values(results).filter((r) => r.ok).length;
   $('#run-summary').textContent = n ? `${ok}/${n} con el veredicto esperado` : '';
+  drawPredScore();
 }
 $('#scenarios').addEventListener('click', async (e) => {
+  const pb = e.target.closest('button[data-pred]');
+  if (pb) { const id = pb.dataset.for; if (pb.dataset.pred !== 'skip') preds[id] = { k: pb.dataset.pred }; pending = null; await runScenario(id); return; }
   const b = e.target.closest('button[data-run]'); if (!b) return; b.disabled = true;
-  try { await runScenario(b.dataset.run); } finally { b.disabled = false; }
+  try { await startScenario(b.dataset.run); } finally { b.disabled = false; }
+});
+$('#guide').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-go]'); if (!b) return;
+  const d = $(`#scn-${CSS.escape(b.dataset.go)}`)?.closest('details'); if (d) d.open = true;
+  await startScenario(b.dataset.go);
 });
 $('#run-all').addEventListener('click', async () => {
   const b = $('#run-all'), p = $('#progress'); b.disabled = true; p.style.display = 'block';
   const ids = Object.keys(scenarios);
+  pending = null;
   for (let i = 0; i < ids.length; i++) { await runScenario(ids[i], { instant: true }); p.firstElementChild.style.width = ((i + 1) / ids.length * 100) + '%'; }
   setTimeout(() => { p.style.display = 'none'; p.firstElementChild.style.width = '0'; }, 800); b.disabled = false;
 });
 $('#replay').addEventListener('click', () => { if (stageLab.ev) stageLab.play(stageLab.ev); });
 $('#reset').addEventListener('click', async () => {
-  await api('/lab/api/reset', {}); events = []; selected = null; for (const k in results) delete results[k];
+  await api('/lab/api/reset', {}); events = []; selected = null; pending = null; for (const k in results) delete results[k]; for (const k in preds) delete preds[k];
   updateChips(); drawFeed(); drawScenarios(); refreshAlerts(); summary();
 });
 
 /* ============================ PRUÉBALO TÚ ============================ */
 const PRESETS = [
-  { n: '🤖 GPTBot real', ip: '203.0.113.50', ua: 0, hdr: false, sign: '', path: '/llms.txt' },
-  { n: '🎭 GPTBot falso', ip: '100.64.9.9', ua: 0, hdr: false, sign: '', path: '/llms.txt' },
-  { n: '🙂 Chrome normal', ip: '100.64.9.9', ua: 2, hdr: true, sign: '', path: '/' },
-  { n: '🫥 Chrome sin cabeceras', ip: '100.64.9.9', ua: 2, hdr: false, sign: '', path: '/' },
-  { n: '👻 Headless', ip: '100.64.9.9', ua: 3, hdr: false, sign: '', path: '/' },
-  { n: '🐍 python-requests', ip: '100.64.9.9', ua: 5, hdr: false, sign: '', path: '/llms.txt' },
-  { n: '🔏 Agente firmado', ip: '100.64.9.9', ua: 7, hdr: false, sign: 'valid', path: '/llms.txt' },
+  { i: 'bot', n: 'GPTBot real', ip: '203.0.113.50', ua: 0, hdr: false, sign: '', path: '/llms.txt' },
+  { i: 'alert', n: 'GPTBot falso', ip: '100.64.9.9', ua: 0, hdr: false, sign: '', path: '/llms.txt' },
+  { i: 'user', n: 'Chrome normal', ip: '100.64.9.9', ua: 2, hdr: true, sign: '', path: '/' },
+  { i: 'user', n: 'Chrome sin cabeceras', ip: '100.64.9.9', ua: 2, hdr: false, sign: '', path: '/' },
+  { i: 'beaker', n: 'Headless', ip: '100.64.9.9', ua: 3, hdr: false, sign: '', path: '/' },
+  { i: 'code', n: 'python-requests', ip: '100.64.9.9', ua: 5, hdr: false, sign: '', path: '/llms.txt' },
+  { i: 'pen', n: 'Agente firmado', ip: '100.64.9.9', ua: 7, hdr: false, sign: 'valid', path: '/llms.txt' },
 ];
-$('#presets').innerHTML = PRESETS.map((p, i) => `<button class="sm" data-pre="${i}">${p.n}</button>`).join('');
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button class="sm" data-pre="${i}">${ic(p.i)} ${p.n}</button>`).join('');
 $('#presets').addEventListener('click', (e) => {
   const b = e.target.closest('[data-pre]'); if (!b) return; const p = PRESETS[b.dataset.pre];
   $('#p-path').value = p.path; $('#p-ip').value = p.ip; $('#p-ua').selectedIndex = p.ua; $('#p-browserhdr').checked = p.hdr; $('#p-sign').value = p.sign;
@@ -705,8 +939,8 @@ function drawMatrix() {
   const ids = SIGMETA.map((m) => m.id), rows = matrixRows;
   const cell = (s) => {
     if (!s || !s.fired) return '<td class="c" style="color:var(--line)">·</td>';
-    const k = Math.min(1, Math.abs(s.weight) / 40 + .15), col = s.weight < 0 ? '47,194,123' : s.weight > 0 ? '168,118,255' : '76,195,255';
-    return `<td class="c" style="background:rgba(${col},${k.toFixed(2)})">${s.weight ? (s.weight > 0 ? '+' : '') + s.weight : '●'}</td>`;
+    const k = Math.min(1, Math.abs(s.weight) / 40 + .15), col = s.weight < 0 ? '46,125,79' : s.weight > 0 ? '42,63,176' : '209,173,58';
+    return `<td class="c" style="background:rgba(${col},${k.toFixed(2)});color:${k > .55 && s.weight > 0 ? '#fff' : 'var(--ink)'}">${s.weight ? (s.weight > 0 ? '+' : '') + s.weight : '●'}</td>`;
   };
   const catches = ids.map((i) => rows.filter((r) => r.signals[i]?.fired && r.signals[i].weight !== 0 || (r.signals[i]?.fired && r.identity && r.identity !== 'none')).length);
   let okCount = 0, changed = 0;
@@ -714,8 +948,8 @@ function drawMatrix() {
     const v = verdictFor(r.identity ?? 'none', r.score);
     const ok = v === r.expect; if (ok) okCount++;
     const chg = v !== r.verdict; if (chg) changed++;
-    return `<tr class="row ${r.limitation ? 'limit' : ''}" data-id="${esc(r.id)}" title="Clic: verlo en el laboratorio"><td>${esc(r.title)}</td>${ids.map((i) => cell(r.signals[i])).join('')}
-      <td class="c"><b>${r.score}</b></td><td><span class="${chg ? 'changed' : ''}">${badge(v)}</span></td><td>${ok ? '✔' : '✘ ' + esc(VERDICT[r.expect])}</td></tr>`;
+    return `<tr class="row ${r.limitation ? 'limit' : ''}" data-id="${esc(r.id)}" title="Clic: verlo en el laboratorio"><td>${esc(cleanTitle(r.title))}</td>${ids.map((i) => cell(r.signals[i])).join('')}
+      <td class="c"><b>${r.score}</b></td><td><span class="${chg ? 'changed' : ''}">${badge(v)}</span></td><td>${ok ? ic('check') : ic('x') + ' ' + esc(VERDICT[r.expect])}</td></tr>`;
   }).join('');
   $('#matrix').innerHTML = `<thead><tr><th>Escenario</th>${ids.map((i, k) => `<th class="c">${SIGNAME[i]}<div class="colbar"><i style="width:${catches[k] / rows.length * 100}%"></i></div></th>`).join('')}<th class="c">Pts</th><th>Veredicto</th><th>¿Esperado?</th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr><td>Escenarios donde participa</td>${catches.map((c) => `<td class="c">${c}</td>`).join('')}<td></td><td></td><td></td></tr></tfoot>`;
@@ -728,14 +962,14 @@ $('#matrix').addEventListener('click', async (e) => {
 /* ============================ CÓMO FUNCIONA ============================ */
 // 1 · flujo
 const FLOW = [
-  ['📥 Petición', 'Llega una petición HTTP cualquiera: una persona, un bot honesto o un scraper.'],
-  ['🧭 IP confiable', 'Se decide cuál es la IP real. Solo se acepta X-Forwarded-For desde proxies de confianza (si no, cualquiera escribe la IP que quiera).'],
-  ['🔬 8 señales', 'Cada capa mira una cosa distinta y devuelve evidencia con peso. Ninguna decide sola.'],
-  ['⚖️ Motor', 'Junta la evidencia en DOS conclusiones separadas: identidad (¿quién dice ser?) y puntaje 0-100 (¿qué tan automatizado parece?).'],
-  ['🏷️ Veredicto', 'Identidad verificada, suplantada, no verificable, o según el puntaje: automatizado, sospechoso, probable humano.'],
-  ['📬 Respuesta', 'Alerta al dueño (con umbral y enfriamiento), aviso informativo en llms.txt/cabeceras y, si lo activas, bloqueo de suplantaciones.'],
+  ['Petición', 'Llega una petición HTTP cualquiera: una persona, un bot honesto o un scraper.'],
+  ['IP confiable', 'Se decide cuál es la IP real. Solo se acepta X-Forwarded-For desde proxies de confianza (si no, cualquiera escribe la IP que quiera).'],
+  ['8 señales', 'Cada capa mira una cosa distinta y devuelve evidencia con peso. Ninguna decide sola.'],
+  ['Motor', 'Junta la evidencia en DOS conclusiones separadas: identidad (¿quién dice ser?) y puntaje 0-100 (¿qué tan automatizado parece?).'],
+  ['Veredicto', 'Identidad verificada, suplantada, no verificable, o según el puntaje: automatizado, sospechoso, probable humano.'],
+  ['Respuesta', 'Alerta al dueño (con umbral y enfriamiento), aviso informativo en llms.txt/cabeceras y, si lo activas, bloqueo de suplantaciones.'],
 ];
-$('#flow').innerHTML = FLOW.map(([t], i) => `<div class="node" data-i="${i}">${t}</div>${i < FLOW.length - 1 ? '<span class="arrow"></span>' : ''}`).join('');
+$('#flow').innerHTML = FLOW.map(([t], i) => `<div class="node" data-i="${i}">${i + 1}. ${esc(t)}</div>${i < FLOW.length - 1 ? '<span class="arrow"></span>' : ''}`).join('');
 function flowSelect(i) { $$('#flow .node').forEach((n) => n.classList.toggle('on', Number(n.dataset.i) === i)); $('#flow-info').innerHTML = `<b>${esc(FLOW[i][0])}</b> — ${esc(FLOW[i][1])}`; }
 $('#flow').addEventListener('click', (e) => { const n = e.target.closest('.node'); if (n) flowSelect(Number(n.dataset.i)); });
 $('#flow-play').addEventListener('click', async () => { for (let i = 0; i < FLOW.length; i++) { flowSelect(i); await sleep(REDUCED ? 0 : 900); } });
@@ -764,7 +998,7 @@ const WBA_CASES = [
   { n: 'Atacante declara el agente de otro, firma con SU clave', fail: 0, hint: 'La clave no está en la lista de confianza (que es estática: así no hay SSRF ni descargas de claves).' },
 ];
 $('#wba-case').innerHTML = WBA_CASES.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('');
-const drawChecks = (el, steps, failAt, shown) => { el.innerHTML = steps.map((t, i) => `<li class="${i < shown ? 'show ' + (i === failAt ? 'fail' : i < (failAt < 0 ? 99 : failAt) ? 'pass' : '') : ''}"><span class="st">${i < shown ? (i === failAt ? '✘' : (failAt < 0 || i < failAt) ? '✔' : '·') : '○'}</span><span>${esc(t)}</span></li>`).join(''); };
+const drawChecks = (el, steps, failAt, shown) => { el.innerHTML = steps.map((t, i) => `<li class="${i < shown ? 'show ' + (i === failAt ? 'fail' : i < (failAt < 0 ? 99 : failAt) ? 'pass' : '') : ''}"><span class="st">${i < shown ? (i === failAt ? ic('x') : (failAt < 0 || i < failAt) ? ic('check') : '·') : ic('circle')}</span><span>${esc(t)}</span></li>`).join(''); };
 drawChecks($('#wba-checks'), WBA_STEPS, -1, 0);
 $('#wba-go').addEventListener('click', async () => {
   const c = WBA_CASES[Number($('#wba-case').value)], w = $('#wba-wire'); $('#wba-go').disabled = true;
@@ -772,7 +1006,7 @@ $('#wba-go').addEventListener('click', async () => {
   await sleep(REDUCED ? 0 : 1100);
   const limit = c.fail < 0 ? WBA_STEPS.length : c.fail + 1;
   for (let i = 1; i <= limit; i++) { drawChecks($('#wba-checks'), WBA_STEPS, c.fail, i); await sleep(REDUCED ? 0 : 450); }
-  $('#wba-hint').innerHTML = (c.fail < 0 ? '✅ <b>Identidad criptográfica verificada.</b> ' : '❌ <b>Rechazada.</b> ') + esc(c.hint);
+  $('#wba-hint').innerHTML = (c.fail < 0 ? ic('check') + ' <b>Identidad criptográfica verificada.</b> ' : ic('x') + ' <b>Rechazada.</b> ') + esc(c.hint);
   $('#wba-go').disabled = false;
 });
 
@@ -790,7 +1024,7 @@ async function drawHp() {
   for (let i = 0; i < c.steps.length; i++) {
     await sleep(REDUCED ? 0 : 350); if (tok !== drawHp.t) return;
     const [t, k] = c.steps[i]; const li = document.createElement('li');
-    li.className = 'show ' + (k === 'bad' ? 'fail' : k === 'warn' ? '' : 'pass'); li.innerHTML = `<span class="st">${k === 'bad' ? '🚩' : k === 'warn' ? '⚠' : '✔'}</span><span>${esc(t)}</span>`; el.appendChild(li);
+    li.className = 'show ' + (k === 'bad' ? 'fail' : k === 'warn' ? '' : 'pass'); li.innerHTML = `<span class="st">${k === 'bad' ? ic('flag') : k === 'warn' ? ic('alert') : ic('check')}</span><span>${esc(t)}</span>`; el.appendChild(li);
   }
 }
 $('#hp-case').addEventListener('change', drawHp);
@@ -808,7 +1042,7 @@ function drawAl() {
   const W = Math.max(14, AL.t + 2), pct = (t) => (t / W * 96 + 2);
   const cd = Number($('#al-cd').value), sent = AL.items.filter((i) => i.kind === 'sent');
   $('#al-tl').innerHTML = '<div class="axis"></div>' + sent.map((s) => `<div class="cd" style="left:${pct(s.t)}%;width:${cd / W * 96}%">enfriamiento</div>`).join('') +
-    AL.items.map((i) => `<div class="dot ${i.kind}" style="left:${pct(i.t)}%;top:${i.kind === 'sent' ? 44 : 44}px" title="${esc(i.msg)}">${['', 'i', '!', '‼'][i.sev]}</div>`).join('') +
+    AL.items.map((i) => `<div class="dot ${i.kind}" style="left:${pct(i.t)}%;top:${i.kind === 'sent' ? 44 : 44}px" title="${esc(i.msg)}">${['', 'i', '!', '!!'][i.sev]}</div>`).join('') +
     Array.from({ length: Math.floor(W) + 1 }, (_, k) => `<div class="tick" style="left:${pct(k)}%">${k}s</div>`).join('') +
     `<div class="tick" style="left:${pct(AL.t)}%;top:78px;color:var(--accent);font-weight:700">▲ ahora</div>`;
   $('#al-log').innerHTML = AL.items.slice(-4).reverse().map((i) => `t=${i.t}s · ${['', 'info', 'aviso', 'ALTO'][i.sev]} → ${esc(i.msg)}`).join('<br>') || 'Emite eventos y avanza el reloj: verás cuándo se avisa y cuándo se calla.';
@@ -841,7 +1075,7 @@ const REPOS = [
   { c: 'active', n: 'Nepenthes (fuera de GitHub)', u: 'https://zadzmo.org/code/nepenthes/', d: 'Laberinto infinito de páginas para crawlers. Su autor lo describe como agresivo.' },
   { c: 'active', n: 'iocaine (fuera de GitHub)', u: 'https://git.madhouse-project.org/iocaine/iocaine', d: 'Generador de basura servido por el proxy solo a crawlers no deseados.' },
 ];
-const REPO_CATS = { all: 'Todos', ident: '🪪 Verificar identidad', crypto: '🔏 Firmas', behav: '🧪 Navegador y comportamiento', scraper: '🕶️ Del lado del scraper', active: '🪤 Defensa activa' };
+const REPO_CATS = { all: 'Todos', ident: 'Verificar identidad', crypto: 'Firmas', behav: 'Navegador y comportamiento', scraper: 'Del lado del scraper', active: 'Defensa activa' };
 let repoCat = 'all';
 function drawRepos() {
   $('#repo-filters').innerHTML = Object.entries(REPO_CATS).map(([k, v]) => `<button class="sm ${repoCat === k ? 'primary' : ''}" data-rc="${k}">${v}</button>`).join('');
@@ -857,7 +1091,8 @@ $('#repo-filters').addEventListener('click', (e) => { const b = e.target.closest
   const st = await api('/lab/api/state');
   if (st.thresholds) { TH = { ...st.thresholds }; syncSliders(); }
   for (const s of st.scenarios) scenarios[s.id] = s;
-  drawFilters(); drawScenarios(); previewReq(); flowSelect(0); drawHp(); drawAl(); drawRepos();
+  drawScenarios(); previewReq(); flowSelect(0); drawHp(); drawAl(); drawRepos();
+  paintIcons(); applyGlossary($('main'));
   st.events.forEach((e) => addEvent(e, false)); drawFeed(); refreshAlerts(); updateChips();
   $('#ranges').innerHTML = '<b>Rangos de IP cargados:</b> ' + (st.ranges.length ? st.ranges.map((r) => `${esc(r.key)} (${r.count}${r.fixture ? ', fixture' : ''})`).join(' · ') : 'ninguno') +
     ` · <b>Agentes firmantes de confianza:</b> ${st.agents.map(esc).join(', ') || 'ninguno'}`;

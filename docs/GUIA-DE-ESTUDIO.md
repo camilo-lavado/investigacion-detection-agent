@@ -55,6 +55,7 @@ npm run lab          # abre http://localhost:3000/lab
 | RAM, ventana corta, topes, IP enmascaradas | Privacidad y resistencia a agotar memoria | 006 |
 | Aviso informativo, no instrucciones al agente | La manipulación no es protección legítima | 007 |
 | Tope al descuento «a favor de una persona» (40 %) | Lo barato de forjar no debe cancelar evidencia de comportamiento; descubierto al medir un navegador sigiloso | 008 |
+| Panel tipo cuaderno con ruta guiada y «adivina primero» | Reducir la carga cognitiva: lo simple primero, detalles bajo demanda | 009 |
 
 ## 6. Cómo mitiga el problema (y cómo NO)
 

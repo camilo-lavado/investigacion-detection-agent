@@ -4,6 +4,8 @@ Proyecto de aprendizaje (tarea de investigación): **¿hay forma de saber cuánd
 
 **Sí, con límites.** Este repo lo demuestra con un prototipo **interactivo**, con pruebas y comentarios que explican *qué* se hizo, *cómo*, *por qué* y *qué decisiones* se tomaron.
 
+![Panel del laboratorio](docs/img/panel-laboratorio.png)
+
 ## Empezar (2 minutos)
 
 Requisitos: **Node ≥ 22.18** (ejecuta TypeScript directamente, sin compilar).
@@ -55,7 +57,7 @@ petición ─► normalizar (IP confiable) ─► 8 señales de evidencia ─►
 - 📚 [`docs/INVESTIGACION.md`](docs/INVESTIGACION.md) — investigación con fuentes, datos y lo que **no** se pudo verificar.
 - 🎓 [`docs/GUIA-DE-ESTUDIO.md`](docs/GUIA-DE-ESTUDIO.md) — orden de lectura, glosario, 9 ejercicios y 10 preguntas de repaso.
 - 🔗 [`docs/MATERIAL-DE-ESTUDIO.md`](docs/MATERIAL-DE-ESTUDIO.md) — repositorios y lecturas de otros proyectos que atacan el mismo problema, para comparar enfoques.
-- 🧭 [`docs/decisiones/`](docs/decisiones/) — 8 decisiones de diseño (ADR): qué se eligió, por qué y qué se descartó.
+- 🧭 [`docs/decisiones/`](docs/decisiones/) — 9 decisiones de diseño (ADR): qué se eligió, por qué y qué se descartó.
 - Los comentarios del código explican **QUÉ / POR QUÉ / LÍMITE** de cada pieza.
 
 ## Usarlo "en serio" (modo normal)
