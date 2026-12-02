@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigía · Laboratorio</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mute:#5d6877;--line:#dde2ea;--accent:#0b5fff;
+        --ok:#157347;--warn:#b26a00;--high:#b3261e;--info:#0b6aa8;--human:#4a5568}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#10192b;color:#fff;padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  header p{margin:0;color:#b8c2d6;font-size:13px;flex:1;min-width:240px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button:disabled{opacity:.5;cursor:wait}
+  nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+  nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px}
+  nav button.on{border-bottom-color:var(--accent);font-weight:600}
+  main{padding:16px 20px;max-width:1500px;margin:auto}
+  .tab{display:none}.tab.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .scn{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:#fff}
+  .scn h3{margin:0 0 4px;font-size:14px}
+  .scn p{margin:0 0 8px;color:var(--mute);font-size:13px}
+  .scn .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .small{font-size:12px;color:var(--mute)}
+  .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+  .v-verified-agent{background:var(--ok)}.v-spoofed-agent{background:var(--high)}.v-unverified-agent{background:var(--warn)}
+  .v-likely-automated{background:#8a3ffc}.v-suspicious{background:var(--info)}.v-likely-human{background:var(--human)}
+  .s-high{color:var(--high);font-weight:700}.s-warn{color:var(--warn);font-weight:700}.s-info{color:var(--info)}.s-none{color:var(--mute)}
+  table{border-collapse:collapse;width:100%}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--mute);font-weight:600}
+  tr.ev{cursor:pointer}tr.ev:hover{background:#f0f4ff}tr.ev.sel{background:#e3ebff}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+  .bar{height:8px;background:#e8ecf3;border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#4aa3ff,#8a3ffc,#b3261e)}
+  .sig{border-left:4px solid var(--line);padding:6px 10px;margin:8px 0;background:#fafbfc;border-radius:0 6px 6px 0}
+  .sig.fired{border-left-color:var(--accent);background:#f3f7ff}
+  .sig.neg{border-left-color:var(--ok);background:#f2faf5}
+  .sig h4{margin:0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+  .sig .k{font-weight:600;color:var(--mute)}
+  .note{background:#fff8e6;border:1px solid #f1d58a;border-radius:8px;padding:8px 10px;margin:8px 0}
+  .learn{background:#eef6ff;border:1px solid #b9d6ff;border-radius:8px;padding:8px 10px;margin:8px 0}
+  .alert{white-space:pre-wrap;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;padding:6px 8px;margin:6px 0;background:#fff;font-size:12px}
+  .alert.high{border-left-color:var(--high)}.alert.info{border-left-color:var(--info)}
+  label{display:block;margin:8px 0 2px;font-weight:600;font-size:13px}
+  input,select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;width:100%}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  td.c{text-align:center}.yes{color:var(--accent);font-weight:700}.no{color:#c3cad6}
+  .miss{background:#fff1f0}
+  h2{margin:4px 0 8px;font-size:16px}
+  code{background:#eef1f6;padding:1px 5px;border-radius:4px}
+  .pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+  .pipe span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  .pipe b{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰️ Vigía · Laboratorio</h1>
+  <p>¿Cómo sabe un sitio cuándo lo visita un agente de IA? Ejecuta un escenario y mira, señal por señal, <b>qué se vio, por qué importa y cómo se evade</b>.</p>
+  <button id="reset">Reiniciar memoria</button>
+</header>
+<nav id="tabs">
+  <button data-tab="lab" class="on">Laboratorio</button>
+  <button data-tab="probe">Pruébalo tú</button>
+  <button data-tab="matrix">Matriz de evasión</button>
+  <button data-tab="how">Cómo funciona</button>
+</nav>
+<main>
+
+<!-- ============ LABORATORIO ============ -->
+<section class="tab on" id="tab-lab">
+  <div class="grid">
+    <div>
+      <h2>1 · Elige un visitante</h2>
+      <div id="scenarios"></div>
+    </div>
+    <div>
+      <h2>2 · Mira qué concluyó Vigía</h2>
+      <div class="card" style="padding:0;overflow:auto;max-height:290px">
+        <table><thead><tr><th>Hora</th><th>Escenario / petición</th><th>IP</th><th>Veredicto</th><th>Pts</th><th>Sev.</th><th>Alerta</th></tr></thead><tbody id="feed"></tbody></table>
+        <div id="feed-empty" class="small" style="padding:12px">Aún no hay eventos. Ejecuta un escenario de la izquierda.</div>
+      </div>
+      <h2 style="margin-top:14px">3 · ¿Por qué? (evidencia)</h2>
+      <div class="card" id="detail"><span class="small">Haz clic en una fila para ver la evidencia.</span></div>
+      <h2 style="margin-top:14px">📬 Bandeja del dueño del sitio</h2>
+      <div class="small">Lo que recibiría el dueño. Fíjate en que NO todo genera mensaje (umbral) y que repetir el mismo caso en pocos segundos lo suprime (enfriamiento).</div>
+      <div id="alerts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRUÉBALO TÚ ============ -->
+<section class="tab" id="tab-probe">
+  <div class="cols">
+    <div class="card">
+      <h2>Arma tu propia petición</h2>
+      <label>Ruta</label>
+      <select id="p-path"><option>/llms.txt</option><option>/</option><option>/robots.txt</option><option>/docs/introduccion</option></select>
+      <label>IP de origen (simulada)</label>
+      <select id="p-ip">
+        <option value="203.0.113.50">203.0.113.50 — dentro del rango de OpenAI (fixture)</option>
+        <option value="198.51.100.20">198.51.100.20 — dentro del rango de Anthropic (fixture)</option>
+        <option value="100.64.9.9">100.64.9.9 — IP cualquiera (no está en ningún rango)</option>
+      </select>
+      <label>User-Agent</label>
+      <select id="p-ua">
+        <option value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.3; +https://openai.com/gptbot">GPTBot</option>
+        <option value="Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)">ClaudeBot</option>
+        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36">Chrome normal</option>
+        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36">HeadlessChrome</option>
+        <option value="curl/8.5.0">curl</option>
+        <option value="python-requests/2.32.3">python-requests</option>
+        <option value="CCBot/2.0 (https://commoncrawl.org/faq/)">CCBot</option>
+        <option value="">(sin User-Agent)</option>
+      </select>
+      <label><input type="checkbox" id="p-browserhdr" style="width:auto"> Enviar cabeceras de navegador (accept-language, sec-fetch-*, sec-ch-ua)</label>
+      <label>Firma criptográfica (Web Bot Auth)</label>
+      <select id="p-sign"><option value="">ninguna</option><option value="valid">válida (agente de demo)</option><option value="tampered">inválida (firma de otro sitio)</option></select>
+      <p class="small">Prueba combinaciones: <i>GPTBot + IP de OpenAI</i> (verificado) → <i>GPTBot + IP cualquiera</i> (suplantación) → <i>Chrome normal sin cabeceras</i> (incoherente).</p>
+      <button class="primary" id="p-go">Enviar petición</button>
+    </div>
+    <div class="card" id="probe-out"><span class="small">El resultado aparecerá aquí.</span></div>
+  </div>
+</section>
+
+<!-- ============ MATRIZ ============ -->
+<section class="tab" id="tab-matrix">
+  <h2>Matriz de evasión: ¿qué señal atrapa a quién?</h2>
+  <p class="small">Corre <b>todos</b> los escenarios en una instancia aparte. Las columnas son las capas de evidencia; ✓ = la señal se activó (con su peso). Las filas rojas son <b>falsos negativos o límites</b>: ningún método es perfecto, y mostrarlo es parte de la lección.</p>
+  <button class="primary" id="m-go">Calcular matriz</button>
+  <div class="card" style="overflow:auto;margin-top:10px"><table id="matrix"></table></div>
+</section>
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section class="tab" id="tab-how">
+  <h2>El flujo de cada petición</h2>
+  <div class="pipe"><span>petición</span><b>→</b><span>normalizar (IP confiable)</span><b>→</b><span>8 señales de evidencia</span><b>→</b><span>identidad + puntaje</span><b>→</b><span>veredicto + severidad</span><b>→</b><span>alerta · aviso · (bloqueo opcional)</span></div>
+  <div class="cols">
+    <div class="card">
+      <h2>Capas de evidencia</h2>
+      <table>
+        <tr><th>Capa</th><th>Qué comprueba</th><th>Cómo se evade</th></tr>
+        <tr><td><b>User-Agent</b></td><td>Quién DICE ser</td><td>Cualquiera lo copia</td></tr>
+        <tr><td><b>IP / DNS inverso</b></td><td>Si la IP está en los rangos publicados</td><td>Bots sigilosos no se declaran; IPs residenciales</td></tr>
+        <tr><td><b>Firma Web Bot Auth</b></td><td>Posesión de una clave privada</td><td>No se evade, pero casi nadie firma aún</td></tr>
+        <tr><td><b>Cabeceras</b></td><td>Coherencia con un navegador real</td><td>Copiar todas las cabeceras</td></tr>
+        <tr><td><b>Recurso de máquina</b></td><td>llms.txt, robots.txt…</td><td>Es débil: lo piden humanos también</td></tr>
+        <tr><td><b>Canario</b></td><td>Siguió un enlace trampa</td><td>Solo atrapa a quien sigue enlaces</td></tr>
+        <tr><td><b>Comportamiento</b></td><td>Ritmo, recursos, regularidad</td><td>Navegador real con tiempos humanos</td></tr>
+        <tr><td><b>Baliza JS</b></td><td>¿Ejecuta JS? ¿webdriver?</td><td>Modo "stealth"</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Cómo mitiga el problema (y cómo NO)</h2>
+      <ul>
+        <li><b>Visibilidad:</b> cada visita queda registrada con su evidencia.</li>
+        <li><b>Alerta al dueño</b> con umbral + enfriamiento (evita la fatiga de alertas).</li>
+        <li><b>Aviso</b> en <code>llms.txt</code>, <code>robots.txt</code> y cabeceras: disuasivo y deja constancia. <b>No es vinculante.</b></li>
+        <li><b>Preferencia de uso</b> <code>Content-Usage: train-ai=n</code> (borrador IETF aipref).</li>
+        <li><b>Respuesta graduada:</b> observar por defecto; bloquear solo suplantaciones confirmadas y solo si lo activas.</li>
+        <li><b>No promete</b> detectar agentes con navegador real que se portan como personas (ver la matriz).</li>
+      </ul>
+      <p class="small">Documentación completa: <code>docs/INVESTIGACION.md</code>, <code>docs/GUIA-DE-ESTUDIO.md</code> y <code>docs/decisiones/</code>.</p>
+      <div id="ranges" class="small"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const VERDICT = { 'verified-agent': 'Agente verificado', 'spoofed-agent': 'Suplantación', 'unverified-agent': 'Agente no verificable',
+  'likely-automated': 'Automatizado probable', suspicious: 'Sospechoso', 'likely-human': 'Probable humano' };
+const SEV = { none: '—', info: 'info', warn: 'aviso', high: 'ALTO' };
+const ALERT = { sent: '✉ enviada', 'below-threshold': 'bajo umbral', 'suppressed-cooldown': '⏳ suprimida' };
+const SIGNAME = { 'ua-declared': 'User-Agent', 'ip-verification': 'IP/DNS', 'web-bot-auth': 'Firma', 'header-consistency': 'Cabeceras',
+  'machine-resource': 'Recurso máquina', honeypot: 'Canario', behavior: 'Comportamiento', 'client-js': 'Baliza JS' };
+
+let events = [], scenarios = {}, selected = null;
+const badge = (v) => `<span class="badge v-${v}">${esc(VERDICT[v] ?? v)}</span>`;
+
+// ---------- pestañas ----------
+$('#tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b === t));
+  document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t.dataset.tab));
+});
+
+// ---------- detalle de un evento ----------
+function renderDetail(ev, into = $('#detail')) {
+  if (!ev) { into.innerHTML = '<span class="small">Sin datos.</span>'; return; }
+  const a = ev.assessment;
+  const sc = ev.scenario && scenarios[ev.scenario];
+  const sigs = [...a.signals].sort((x, y) => (y.fired - x.fired) || (Math.abs(y.weight) - Math.abs(x.weight)));
+  into.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      ${badge(a.verdict)} <b>Puntaje ${a.score}/100</b> · severidad <span class="s-${a.severity}">${SEV[a.severity]}</span>
+      · alerta: <b>${esc(ALERT[ev.alert.status])}</b>
+    </div>
+    <div class="bar" style="margin:6px 0"><i style="width:${a.score}%"></i></div>
+    <div class="small mono">${esc(a.request.method)} ${esc(a.request.path)} · IP ${esc(a.request.ip)} · UA: ${esc(a.request.userAgent || '(vacío)')}</div>
+    <p><b>Identidad:</b> nivel <code>${esc(a.identity.level)}</code> — ${esc(a.identity.label || 'sin identidad declarada')}. <span class="small">${esc(a.identity.detail)}</span></p>
+    <p><b>Qué hizo el sistema:</b> ${ev.actions.map(esc).join(' · ')}</p>
+    ${sc ? `<div class="learn"><b>Qué aprendes:</b> ${esc(sc.teaches)}</div>` : ''}
+    ${sc && sc.limitation ? `<div class="note"><b>Límite honesto:</b> ${esc(sc.limitation)}</div>` : ''}
+    <h4 style="margin:10px 0 0">Evidencia por capa</h4>
+    ${sigs.map((s) => `
+      <div class="sig ${s.fired ? (s.weight < 0 ? 'neg' : 'fired') : ''}">
+        <h4><span>${s.fired ? '●' : '○'} ${esc(s.title)}</span><span>${s.fired ? (s.weight > 0 ? '+' : '') + s.weight : '0'}</span></h4>
+        <div><span class="k">Se vio:</span> ${esc(s.evidence)}</div>
+        ${s.fired || true ? `<details><summary class="small">¿Por qué importa y cómo se evade?</summary>
+          <div class="small"><span class="k">Por qué importa:</span> ${esc(s.why)}</div>
+          <div class="small"><span class="k">Cómo se evade / límites:</span> ${esc(s.limits)}</div></details>` : ''}
+      </div>`).join('')}`;
+}
+
+// ---------- bitácora ----------
+function addEvent(ev, render = true) {
+  if (events.some((e) => e.seq === ev.seq)) return;
+  events.push(ev);
+  if (events.length > 300) events.shift();
+  if (render) drawFeed();
+}
+function drawFeed() {
+  const rows = [...events].reverse().filter((e) => !['CSS', 'JS'].includes(e.assessment.request.path)).slice(0, 60);
+  $('#feed-empty').style.display = rows.length ? 'none' : 'block';
+  $('#feed').innerHTML = rows.map((e) => {
+    const a = e.assessment;
+    return `<tr class="ev ${selected === e.seq ? 'sel' : ''}" data-seq="${e.seq}">
+      <td class="small">${new Date(a.at).toLocaleTimeString()}</td>
+      <td>${e.scenario ? `<b>${esc(e.scenario)}</b><br>` : ''}<span class="mono">${esc(a.request.method)} ${esc(a.request.path.length > 40 ? a.request.path.slice(0, 40) + '…' : a.request.path)}</span></td>
+      <td class="mono">${esc(a.request.ip)}</td><td>${badge(a.verdict)}</td><td>${a.score}</td>
+      <td class="s-${a.severity}">${SEV[a.severity]}</td><td class="small">${esc(ALERT[e.alert.status])}</td></tr>`;
+  }).join('');
+}
+$('#feed').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr.ev'); if (!tr) return;
+  selected = Number(tr.dataset.seq); drawFeed(); renderDetail(events.find((x) => x.seq === selected));
+});
+
+async function refreshAlerts() {
+  const st = await (await fetch('/lab/api/state')).json();
+  $('#alerts').innerHTML = st.alerts.length
+    ? [...st.alerts].reverse().slice(0, 12).map((a) => `<div class="alert ${esc(a.severity)}">${esc(a.text)}</div>`).join('')
+    : '<div class="small" style="padding:6px 0">Sin mensajes todavía.</div>';
+}
+
+// ---------- escenarios ----------
+function drawScenarios() {
+  $('#scenarios').innerHTML = Object.values(scenarios).map((s) => `
+    <div class="scn"><h3>${esc(s.title)}</h3><p>${esc(s.story)}</p>
+      <div class="row"><span class="small">esperado: ${badge(s.expect)}</span><button class="primary" data-run="${esc(s.id)}">Ejecutar</button></div></div>`).join('');
+}
+$('#scenarios').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-run]'); if (!b) return;
+  b.disabled = true;
+  try {
+    const run = await (await fetch('/lab/api/simulate', { method: 'POST', body: JSON.stringify({ scenarioId: b.dataset.run }) })).json();
+    if (run.final) { selected = run.final.seq; renderDetail(run.final); }
+    await refreshAlerts(); drawFeed();
+  } finally { b.disabled = false; }
+});
+
+// ---------- pruébalo tú ----------
+$('#p-go').addEventListener('click', async () => {
+  const headers = { 'user-agent': $('#p-ua').value, accept: '*/*' };
+  if ($('#p-browserhdr').checked) Object.assign(headers, {
+    accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'accept-language': 'es-CL,es;q=0.9',
+    'sec-ch-ua': '"Chromium";v="131"', 'sec-fetch-mode': 'navigate', 'sec-fetch-site': 'none', 'sec-fetch-dest': 'document' });
+  const body = { path: $('#p-path').value, ip: $('#p-ip').value, headers, sign: $('#p-sign').value || undefined };
+  const r = await (await fetch('/lab/api/probe', { method: 'POST', body: JSON.stringify(body) })).json();
+  renderDetail(r.event, $('#probe-out')); await refreshAlerts();
+});
+
+// ---------- matriz ----------
+$('#m-go').addEventListener('click', async () => {
+  const b = $('#m-go'); b.disabled = true; b.textContent = 'Calculando…';
+  try {
+    const { rows } = await (await fetch('/lab/api/matrix')).json();
+    const ids = Object.keys(SIGNAME);
+    $('#matrix').innerHTML = `<tr><th>Escenario</th>${ids.map((i) => `<th class="c">${SIGNAME[i]}</th>`).join('')}<th>Pts</th><th>Veredicto</th><th>¿Esperado?</th></tr>` +
+      rows.map((r) => `<tr class="${r.limitation ? 'miss' : ''}"><td>${esc(r.title)}</td>${ids.map((i) => {
+        const s = r.signals[i]; return s && s.fired ? `<td class="c yes">✓ <span class="small">${s.weight > 0 ? '+' : ''}${s.weight}</span></td>` : '<td class="c no">·</td>';
+      }).join('')}<td>${r.score}</td><td>${badge(r.verdict)}</td><td>${r.verdict === r.expect ? '✔' : '✘ ' + esc(VERDICT[r.expect])}</td></tr>`).join('');
+  } finally { b.disabled = false; b.textContent = 'Recalcular matriz'; }
+});
+
+$('#reset').addEventListener('click', async () => {
+  await fetch('/lab/api/reset', { method: 'POST' }); events = []; selected = null; drawFeed(); refreshAlerts();
+  $('#detail').innerHTML = '<span class="small">Memoria reiniciada.</span>';
+});
+
+// ---------- arranque ----------
+(async () => {
+  const st = await (await fetch('/lab/api/state')).json();
+  for (const s of st.scenarios) scenarios[s.id] = s;
+  drawScenarios();
+  st.events.forEach((e) => addEvent(e, false)); drawFeed(); refreshAlerts();
+  $('#ranges').innerHTML = '<b>Rangos de IP cargados:</b> ' + (st.ranges.length ? st.ranges.map((r) => `${esc(r.key)} (${r.count}${r.fixture ? ', fixture' : ''})`).join(' · ') : 'ninguno') +
+    `<br><b>Agentes firmantes de confianza:</b> ${st.agents.map(esc).join(', ') || 'ninguno'}`;
+  const es = new EventSource('/lab/events');
+  es.onmessage = (m) => addEvent(JSON.parse(m.data));
+})();
+</script>
+</body>
+</html>

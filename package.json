@@ -1,0 +1,19 @@
+{
+  "name": "vigia-agentes",
+  "version": "0.1.0",
+  "description": "Proyecto de aprendizaje: detectar cuándo un agente/crawler de IA visita un sitio (llms.txt, UA, IP, firmas, honeypots) y alertar al dueño.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/index.ts",
+    "lab": "LAB_MODE=1 node src/index.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "update-ranges": "node scripts/update-ip-ranges.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

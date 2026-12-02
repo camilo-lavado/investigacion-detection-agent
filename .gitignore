@@ -1,0 +1,6 @@
+node_modules/
+data/events.jsonl
+data/alerts.jsonl
+data/ip-ranges.json
+.env
+*.log
